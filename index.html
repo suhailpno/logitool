@@ -1,0 +1,959 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSOP â€” Logistics Smart Operations Platform</title>
+    <meta name="description"
+        content="Logistics Smart Operations Platform â€” Transport Decision Engine, Rate Finder, Cargo Calculator for logistics professionals.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css?v=8.1">
+</head>
+
+<body>
+    <div class="noise-overlay"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader-content">
+            <div class="loader-logo"><i class="fas fa-truck-moving"></i></div>
+            <div class="loader-bar">
+                <div class="loader-bar-fill"></div>
+            </div>
+            <p class="loader-text">Initializing LSOP...</p>
+        </div>
+    </div>
+
+    <!-- ===== HEADER ===== -->
+    <header id="app-header" class="app-header">
+        <div class="header-inner">
+            <div class="logo-section">
+                <div class="logo-icon"><i class="fas fa-cubes"></i></div>
+                <div class="logo-text">
+                    <h1>LSOP</h1>
+                    <span class="logo-subtitle">Smart Operations Platform</span>
+                </div>
+            </div>
+
+            <nav class="main-nav" id="main-nav">
+                <button class="nav-tab active" data-tab="transport" id="nav-transport">
+                    <i class="fas fa-route"></i><span>Transport Engine</span>
+                    <span class="tab-badge" id="badge-transport"></span>
+                </button>
+                <button class="nav-tab" data-tab="sea" id="nav-sea">
+                    <i class="fas fa-ship"></i><span>Sea Freight</span>
+                    <span class="tab-badge" id="badge-sea"></span>
+                </button>
+                <button class="nav-tab" data-tab="rates" id="nav-rates">
+                    <i class="fas fa-search-dollar"></i><span>Rate Finder</span>
+                    <span class="tab-badge" id="badge-rates"></span>
+                </button>
+                <button class="nav-tab" data-tab="calculator" id="nav-calculator">
+                    <i class="fas fa-calculator"></i><span>Cargo Calculator</span>
+                    <span class="tab-badge" id="badge-calculator"></span>
+                </button>
+                <button class="nav-tab" data-tab="vessel" id="nav-vessel">
+                    <i class="fas fa-search-location"></i><span>Shipment Search</span>
+                    <span class="tab-badge" id="badge-vessel"></span>
+                </button>
+            </nav>
+
+            <div class="header-actions">
+                <!-- Theme Toggle -->
+                <div class="theme-toggle" id="theme-toggle" title="Toggle Light/Dark Theme">
+                    <div class="theme-toggle-track">
+                        <i class="fas fa-sun"></i>
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <div class="theme-toggle-knob"></div>
+                </div>
+
+                <button class="icon-btn" id="btn-export" title="Export to CSV">
+                    <i class="fas fa-file-csv"></i>
+                </button>
+                <button class="icon-btn" id="btn-print" title="Print Report">
+                    <i class="fas fa-print"></i>
+                </button>
+                <button class="icon-btn" id="btn-fullscreen" title="Fullscreen">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Nav Drawer -->
+    <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+    <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+        <div class="mobile-nav-header">
+            <span>Navigation</span>
+            <button class="mobile-nav-close" id="mobile-nav-close"><i class="fas fa-times"></i></button>
+        </div>
+        <button class="mobile-nav-item active" data-tab="transport"><i class="fas fa-route"></i> Transport
+            Engine</button>
+        <button class="mobile-nav-item" data-tab="sea"><i class="fas fa-ship"></i> Sea Freight</button>
+        <button class="mobile-nav-item" data-tab="rates"><i class="fas fa-search-dollar"></i> Rate Finder</button>
+        <button class="mobile-nav-item" data-tab="calculator"><i class="fas fa-calculator"></i> Cargo
+            Calculator</button>
+        <button class="mobile-nav-item" data-tab="vessel"><i class="fas fa-location-crosshairs"></i> Vessel
+            Finder</button>
+        <hr style="border:none; border-top:1px solid var(--border-color); margin:var(--space-lg) 0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-md);">
+            <span style="font-size:0.82rem;color:var(--text-secondary);">Theme</span>
+            <div class="theme-toggle" id="theme-toggle-mobile" title="Toggle Theme">
+                <div class="theme-toggle-track">
+                    <i class="fas fa-sun"></i>
+                    <i class="fas fa-moon"></i>
+                </div>
+                <div class="theme-toggle-knob"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+        <!-- ====================== MODULE 1: TRANSPORT ENGINE ====================== -->
+        <section class="tab-panel active" id="panel-transport">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-route"></i> Transport Decision Engine</h2>
+                    <p>Automatically recommend the best road vehicle, detect OOG conditions, and flag RTA compliance
+                        requirements.</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Strip -->
+            <div class="dashboard-strip animate-in" id="transport-dashboard">
+                <div class="dash-card">
+                    <div class="dash-icon icon-blue"><i class="fas fa-weight-hanging"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Total Weight</span>
+                        <span class="dash-value" id="d-total-weight">â€”</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-cyan"><i class="fas fa-cube"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Volume (CBM)</span>
+                        <span class="dash-value" id="d-cbm">â€”</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-amber"><i class="fas fa-arrows-alt-v"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Transport Height</span>
+                        <span class="dash-value" id="d-transport-height">â€”</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-green"><i class="fas fa-compress-alt"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Density</span>
+                        <span class="dash-value" id="d-density">â€”</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-grid two-col">
+                <!-- Input Card -->
+                <div class="card glass-card animate-in delay-1">
+                    <div class="card-header">
+                        <h3><i class="fas fa-pen-to-square"></i> Cargo Details</h3>
+                        <span class="kbd" title="Keyboard shortcut">Ctrl+1</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="t-length">Cargo Length (m)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-horizontal input-icon"></i>
+                                    <input type="number" id="t-length" placeholder="e.g. 6.0" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-width">Cargo Width (m)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-combined input-icon"></i>
+                                    <input type="number" id="t-width" placeholder="e.g. 2.4" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-height">Cargo Height (m)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-vertical input-icon"></i>
+                                    <input type="number" id="t-height" placeholder="e.g. 2.0" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-weight">Unit Weight (kg)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-weight-hanging input-icon"></i>
+                                    <input type="number" id="t-weight" placeholder="e.g. 5000" step="1" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-qty">Quantity</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-boxes-stacked input-icon"></i>
+                                    <input type="number" id="t-qty" placeholder="1" step="1" min="1" value="1">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-mode">Mode Preference</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-sliders input-icon"></i>
+                                    <select id="t-mode">
+                                        <option value="auto">Auto (Best Fit)</option>
+                                        <option value="road">Road Only</option>
+                                        <option value="sea">Sea Only</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="t-origin">Origin Location</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-location-dot input-icon"></i>
+                                    <select id="t-origin">
+                                        <option value="">Select Origin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-destination">Destination Location</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-flag-checkered input-icon"></i>
+                                    <select id="t-destination">
+                                        <option value="">Select Destination</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-transport-analyze">
+                                <i class="fas fa-bolt"></i> Analyze & Recommend
+                            </button>
+                            <button class="btn btn-ghost" id="btn-transport-clear">
+                                <i class="fas fa-eraser"></i> Clear
+                            </button>
+                            <button class="btn btn-outline btn-sm" id="btn-transport-to-rates"
+                                title="Send origin/destination to Rate Finder">
+                                <i class="fas fa-arrow-right"></i> To Rate Finder
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent History -->
+                <div class="card glass-card animate-in delay-2">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock-rotate-left"></i> Recent Analyses</h3>
+                        <button class="btn btn-ghost btn-sm" id="btn-clear-history" style="padding:6px 10px;">
+                            <i class="fas fa-trash-can"></i> Clear
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="history-list" id="transport-history">
+                            <div class="empty-state" style="padding:var(--space-xl);">
+                                <i class="fas fa-clock-rotate-left"></i>
+                                <p>No recent analyses yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Road Results -->
+            <div class="card glass-card animate-in" id="transport-results" style="display:none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-truck-front"></i> Road Transport Recommendation</h3>
+                    <span class="risk-badge" id="road-risk-badge">â€”</span>
+                </div>
+                <div class="card-body">
+                    <div class="result-grid" id="road-result-grid"></div>
+                    <div class="compliance-flags" id="road-compliance-flags"></div>
+                    <div class="operational-notes" id="road-operational-notes"></div>
+                </div>
+            </div>
+
+            <!-- Vehicle Comparison -->
+            <div class="card glass-card animate-in" id="vehicle-comparison" style="display:none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-table-cells"></i> Vehicle Feasibility Matrix</h3>
+                    <span class="badge" id="vehicle-count-badge"></span>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="data-table" id="vehicle-table">
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Payload (kg)</th>
+                                <th>Deck L (m)</th>
+                                <th>Deck W (m)</th>
+                                <th>Deck H (m)</th>
+                                <th>Weight âœ“</th>
+                                <th>Length âœ“</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================== MODULE 2: SEA FREIGHT ====================== -->
+        <section class="tab-panel" id="panel-sea">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-ship"></i> Sea Freight Decision Logic</h2>
+                    <p>Determine the best container type, detect OOG conditions, and flag special handling requirements.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sea Dashboard -->
+            <div class="dashboard-strip animate-in" id="sea-dashboard">
+                <div class="dash-card">
+                    <div class="dash-icon icon-blue"><i class="fas fa-weight-hanging"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Total Weight</span>
+                        <span class="dash-value" id="sd-weight">â€”</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-cyan"><i class="fas fa-cube"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Volume (CBM)</span>
+                        <span class="dash-value" id="sd-cbm">â€”</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-red"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">OOG Status</span>
+                        <span class="dash-value" id="sd-oog">â€”</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-green"><i class="fas fa-box-open"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Recommended</span>
+                        <span class="dash-value" id="sd-recommended" style="font-size:0.9rem">â€”</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-grid two-col">
+                <div class="card glass-card animate-in delay-1">
+                    <div class="card-header">
+                        <h3><i class="fas fa-pen-to-square"></i> Cargo Details (Sea)</h3>
+                        <span class="kbd">Ctrl+2</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="s-length">Cargo Length (m)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-horizontal input-icon"></i>
+                                    <input type="number" id="s-length" placeholder="e.g. 5.5" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="s-width">Cargo Width (m)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-combined input-icon"></i>
+                                    <input type="number" id="s-width" placeholder="e.g. 2.2" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="s-height">Cargo Height (m)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-vertical input-icon"></i>
+                                    <input type="number" id="s-height" placeholder="e.g. 2.5" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="s-weight">Cargo Weight (kg)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-weight-hanging input-icon"></i>
+                                    <input type="number" id="s-weight" placeholder="e.g. 18000" step="1" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="s-qty">Quantity</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-boxes-stacked input-icon"></i>
+                                    <input type="number" id="s-qty" placeholder="1" step="1" min="1" value="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-sea-analyze">
+                                <i class="fas fa-anchor"></i> Analyze Containers
+                            </button>
+                            <button class="btn btn-ghost" id="btn-sea-clear">
+                                <i class="fas fa-eraser"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sea Result Summary -->
+                <div class="card glass-card animate-in delay-2" id="sea-results" style="display:none;">
+                    <div class="card-header">
+                        <h3><i class="fas fa-ship"></i> Container Recommendation</h3>
+                        <span class="risk-badge" id="sea-risk-badge">â€”</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-grid" id="sea-result-grid"></div>
+                        <div class="compliance-flags" id="sea-compliance-flags"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Container Matrix -->
+            <div class="card glass-card animate-in" id="container-comparison" style="display:none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-table-cells"></i> Container Feasibility Matrix</h3>
+                    <span class="badge" id="container-count-badge"></span>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="data-table" id="container-table">
+                        <thead>
+                            <tr>
+                                <th>Container</th>
+                                <th>Int. L (m)</th>
+                                <th>Int. W (m)</th>
+                                <th>Int. H (m)</th>
+                                <th>Payload (kg)</th>
+                                <th>CBM Cap.</th>
+                                <th>Fits</th>
+                                <th>OOG</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================== MODULE 3: RATE FINDER ====================== -->
+        <section class="tab-panel" id="panel-rates">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-search-dollar"></i> Rate Finder â€” Part ID Lookup</h2>
+                    <p>Retrieve Part IDs, approved rates, currency, and validity based on route and service selection.
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel-grid two-col">
+                <div class="card glass-card animate-in delay-1">
+                    <div class="card-header">
+                        <h3><i class="fas fa-filter"></i> Search Criteria</h3>
+                        <span class="kbd">Ctrl+3</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="r-from">From Location</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-location-dot input-icon"></i>
+                                    <select id="r-from">
+                                        <option value="">All Origins</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="r-to">To Location</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-flag-checkered input-icon"></i>
+                                    <select id="r-to">
+                                        <option value="">All Destinations</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="r-service">Service Type</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-cogs input-icon"></i>
+                                    <select id="r-service">
+                                        <option value="">All Services</option>
+                                        <option value="Road">Road</option>
+                                        <option value="Sea">Sea</option>
+                                        <option value="Crane">Crane</option>
+                                        <option value="Special">Special</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="r-equipment">Equipment Type</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-truck-loading input-icon"></i>
+                                    <select id="r-equipment">
+                                        <option value="">All Equipment</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-rate-search">
+                                <i class="fas fa-search"></i> Search Rates
+                            </button>
+                            <button class="btn btn-ghost" id="btn-rate-clear">
+                                <i class="fas fa-eraser"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rate Results -->
+                <div class="card glass-card animate-in delay-2" id="rate-results-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-receipt"></i> Rate Results</h3>
+                        <span class="badge" id="rate-count-badge">0 results</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="rate-results-container" class="rate-results-list">
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p>Search for rates using the filters.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================== MODULE 4: CARGO CALCULATOR ====================== -->
+        <section class="tab-panel" id="panel-calculator">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-calculator"></i> Cargo Calculator</h2>
+                    <p>Unit conversions, CBM calculation, volumetric weight, density, and chargeable weight
+                        determination.</p>
+                </div>
+            </div>
+
+            <div class="panel-grid three-col">
+                <!-- Dimension Converter -->
+                <div class="card glass-card animate-in">
+                    <div class="card-header">
+                        <h3><i class="fas fa-ruler"></i> Dimension Converter</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="c-dim-value">Value</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input type="number" id="c-dim-value" placeholder="Enter value" step="any" min="0">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top:var(--space-sm)">
+                            <label for="c-dim-from">From Unit</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-exchange-alt input-icon"></i>
+                                <select id="c-dim-from">
+                                    <option value="mm">Millimeters (mm)</option>
+                                    <option value="cm">Centimeters (cm)</option>
+                                    <option value="m" selected>Meters (m)</option>
+                                    <option value="ft">Feet (ft)</option>
+                                    <option value="in">Inches (in)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="conversion-results" id="dim-results">
+                            <div class="conv-row"><span>mm</span><span id="dim-mm">â€”</span></div>
+                            <div class="conv-row"><span>cm</span><span id="dim-cm">â€”</span></div>
+                            <div class="conv-row"><span>m</span><span id="dim-m">â€”</span></div>
+                            <div class="conv-row"><span>ft</span><span id="dim-ft">â€”</span></div>
+                            <div class="conv-row"><span>in</span><span id="dim-in">â€”</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weight Converter -->
+                <div class="card glass-card animate-in delay-1">
+                    <div class="card-header">
+                        <h3><i class="fas fa-weight-hanging"></i> Weight Converter</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="c-wt-value">Value</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-hashtag input-icon"></i>
+                                <input type="number" id="c-wt-value" placeholder="Enter value" step="any" min="0">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top:var(--space-sm)">
+                            <label for="c-wt-from">From Unit</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-exchange-alt input-icon"></i>
+                                <select id="c-wt-from">
+                                    <option value="kg" selected>Kilograms (kg)</option>
+                                    <option value="ton">Metric Ton (ton)</option>
+                                    <option value="lbs">Pounds (lbs)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="conversion-results" id="wt-results">
+                            <div class="conv-row"><span>kg</span><span id="wt-kg">â€”</span></div>
+                            <div class="conv-row"><span>ton</span><span id="wt-ton">â€”</span></div>
+                            <div class="conv-row"><span>lbs</span><span id="wt-lbs">â€”</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CBM & Volumetric -->
+                <div class="card glass-card animate-in delay-2">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cube"></i> CBM & Volumetric</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="c-cbm-unit">Dimension Unit</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-ruler input-icon"></i>
+                                <select id="c-cbm-unit">
+                                    <option value="m" selected>Meters</option>
+                                    <option value="cm">Centimeters</option>
+                                    <option value="mm">Millimeters</option>
+                                    <option value="ft">Feet</option>
+                                    <option value="in">Inches</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-grid" style="margin-top:var(--space-sm)">
+                            <div class="form-group">
+                                <label for="c-cbm-l">Length</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-horizontal input-icon"></i>
+                                    <input type="number" id="c-cbm-l" placeholder="L" step="any" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="c-cbm-w">Width</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-combined input-icon"></i>
+                                    <input type="number" id="c-cbm-w" placeholder="W" step="any" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="c-cbm-h">Height</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-ruler-vertical input-icon"></i>
+                                    <input type="number" id="c-cbm-h" placeholder="H" step="any" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="c-cbm-wt">Weight (kg)</label>
+                                <div class="input-wrap">
+                                    <i class="fas fa-weight-hanging input-icon"></i>
+                                    <input type="number" id="c-cbm-wt" placeholder="kg" step="any" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="c-cbm-qty">Quantity</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-boxes-stacked input-icon"></i>
+                                <input type="number" id="c-cbm-qty" placeholder="1" step="1" min="1" value="1">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-full mt-sm" id="btn-cbm-calc">
+                            <i class="fas fa-calculator"></i> Calculate
+                        </button>
+                        <button class="btn btn-outline btn-full mt-sm" id="btn-cbm-to-transport">
+                            <i class="fas fa-arrow-right"></i> Send to Transport Engine
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CBM Results -->
+            <div class="card glass-card animate-in" id="cbm-results-card" style="display:none;">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-column"></i> Cargo Analysis Results</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-grid four-col">
+                        <div class="stat-card">
+                            <div class="stat-icon si-cyan"><i class="fas fa-cube"></i></div>
+                            <div class="stat-info"><span class="stat-label">CBM (per unit)</span><span
+                                    class="stat-value" id="cbm-unit-val">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-blue"><i class="fas fa-cubes"></i></div>
+                            <div class="stat-info"><span class="stat-label">Total CBM</span><span class="stat-value"
+                                    id="cbm-total-val">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-amber"><i class="fas fa-plane"></i></div>
+                            <div class="stat-info"><span class="stat-label">Vol. Weight (Air)</span><span
+                                    class="stat-value" id="cbm-vol-air">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-amber"><i class="fas fa-box"></i></div>
+                            <div class="stat-info"><span class="stat-label">Vol. Weight (Courier)</span><span
+                                    class="stat-value" id="cbm-vol-courier">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-green"><i class="fas fa-compress-alt"></i></div>
+                            <div class="stat-info"><span class="stat-label">Density (kg/CBM)</span><span
+                                    class="stat-value" id="cbm-density">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-red"><i class="fas fa-balance-scale"></i></div>
+                            <div class="stat-info"><span class="stat-label">Chargeable (Air)</span><span
+                                    class="stat-value" id="cbm-chargeable-air">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-red"><i class="fas fa-balance-scale-right"></i></div>
+                            <div class="stat-info"><span class="stat-label">Chargeable (Courier)</span><span
+                                    class="stat-value" id="cbm-chargeable-courier">â€”</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-blue"><i class="fas fa-weight-hanging"></i></div>
+                            <div class="stat-info"><span class="stat-label">Total Weight</span><span class="stat-value"
+                                    id="cbm-total-weight">â€”</span></div>
+                        </div>
+                    </div>
+                    <div class="calc-alerts" id="calc-alerts"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================== MODULE 5: VESSEL FINDER ====================== -->
+        <section class="tab-panel" id="panel-vessel">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-location-crosshairs"></i> Vessel Finder &amp; Tracker</h2>
+                    <p>Search and track vessel locations in real-time using MarineTraffic. Enter a vessel name, IMO, or
+                        MMSI to find it.</p>
+                </div>
+            </div>
+
+            <!-- Info Strip -->
+            <div class="dashboard-strip animate-in" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="dash-card">
+                    <div class="dash-icon icon-blue"><i class="fas fa-satellite-dish"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Data Source</span>
+                        <span class="dash-value" style="font-size:0.85rem">MarineTraffic AIS</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-green"><i class="fas fa-signal"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Coverage</span>
+                        <span class="dash-value" style="font-size:0.85rem">Global Real-Time</span>
+                    </div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-icon icon-cyan"><i class="fas fa-clock"></i></div>
+                    <div class="dash-info">
+                        <span class="dash-label">Last Search</span>
+                        <span class="dash-value" id="vessel-last-refresh" style="font-size:0.85rem">&mdash;</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-grid two-col">
+                <!-- Search Card -->
+                <div class="card glass-card animate-in delay-1">
+                    <div class="card-header">
+                        <h3><i class="fas fa-search-location"></i> Vessel Search</h3>
+                        <span class="kbd">Ctrl+5</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="vessel-name-input">Vessel Name / IMO / MMSI</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-ship input-icon"></i>
+                                <input type="text" id="vessel-name-input" placeholder="e.g. EVER GIVEN, 9811000"
+                                    autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-vessel-search">
+                                <i class="fas fa-crosshairs"></i> Track Vessel
+                            </button>
+                            <button class="btn btn-ghost" id="btn-vessel-clear">
+                                <i class="fas fa-eraser"></i> Clear
+                            </button>
+                        </div>
+                        <div id="vessel-search-status"
+                            style="font-size:0.82rem;color:var(--text-secondary);margin-top:var(--space-sm);"></div>
+
+                        <!-- Quick Search -->
+                        <div
+                            style="margin-top:var(--space-lg);border-top:1px solid var(--border-color);padding-top:var(--space-md);">
+                            <label
+                                style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:var(--space-sm);display:block;">Quick
+                                Search</label>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="vessel-quick-search">
+                                <button class="btn btn-outline btn-sm vessel-quick-btn" data-vessel="EVER GIVEN">Ever
+                                    Given</button>
+                                <button class="btn btn-outline btn-sm vessel-quick-btn" data-vessel="MSC OSCAR">MSC
+                                    Oscar</button>
+                                <button class="btn btn-outline btn-sm vessel-quick-btn"
+                                    data-vessel="MAERSK MC-KINNEY MOLLER">Maersk McKinney</button>
+                                <button class="btn btn-outline btn-sm vessel-quick-btn"
+                                    data-vessel="CMA CGM JACQUES SAADE">CMA CGM Jacques</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search History -->
+                <div class="card glass-card animate-in delay-2">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock-rotate-left"></i> Search History</h3>
+                        <button class="btn btn-ghost btn-sm" id="btn-vessel-clear-history" style="padding:6px 10px;">
+                            <i class="fas fa-trash-can"></i> Clear
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="history-list" id="vessel-history">
+                            <div class="empty-state" style="padding:var(--space-xl);">
+                                <i class="fas fa-ship"></i>
+                                <p>No vessel searches yet. Search for a vessel to see it here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Map -->
+            <div class="card glass-card animate-in delay-3" style="margin-top:var(--space-lg);">
+                <div class="card-header">
+                    <h3><i class="fas fa-search-location"></i> Shipment Search</h3>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-sm btn-primary" id="btn-vessel-map" onclick="switchShipmentView('map')">
+                            <i class="fas fa-satellite"></i> VesselFinder
+                        </button>
+                        <button class="btn btn-sm btn-ghost" id="btn-vessel-marine"
+                            onclick="switchShipmentView('marine')">
+                            <i class="fas fa-map-marked-alt"></i> MarineTraffic
+                        </button>
+                        <button class="btn btn-sm btn-ghost" id="btn-vessel-dubai"
+                            onclick="switchShipmentView('dubai')">
+                            <i class="fas fa-building-columns"></i> Dubai Trade
+                        </button>
+                        <button class="btn btn-sm btn-ghost" id="btn-vessel-container"
+                            onclick="switchShipmentView('container')">
+                            <i class="fas fa-box-open"></i> Container Search
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <!-- VIEW 1: LIVE MAP & SEARCH -->
+                    <div id="view-vessel-map">
+                        <!-- Custom Search Bar -->
+                        <div
+                            style="padding: 10px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center;">
+                            <input type="text" id="vessel-search-input"
+                                placeholder="Enter Vessel Name (e.g., SEAWOLF)..."
+                                style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:4px; font-size:0.9rem; background:var(--bg-input); color:var(--text-primary);">
+                            <button class="btn btn-sm btn-primary" onclick="searchExternalVessel()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+
+                        <div class="vessel-iframe-container" id="vessel-map-container">
+                            <iframe id="vessel-iframe"
+                                src="https://www.vesselfinder.com/aismap?zoom=9&lat=25.26&lon=55.00&names=true"
+                                width="100%" height="550" frameborder="0" title="Live AIS Map"></iframe>
+                        </div>
+                    </div>
+                    <!-- VIEW 2: MARINETRAFFIC -->
+                    <div id="view-vessel-marine" style="display:none;">
+                        <!-- Custom MT Search -->
+                        <div
+                            style="padding:10px; background:var(--bg-secondary); border-bottom:1px solid var(--border-color); display:flex; gap:10px; align-items:center;">
+                            <input type="text" id="mt-search-launch"
+                                placeholder="Search MarineTraffic (Vessel, Port)..."
+                                onkeyup="if(event.key==='Enter') launchMarineTraffic()"
+                                style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:4px; font-size:0.9rem; background:var(--bg-input); color:var(--text-primary);">
+                            <button class="btn btn-sm btn-primary" onclick="launchMarineTraffic()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                        <!-- MT Frame -->
+                        <div class="vessel-iframe-container" style="height:600px; position:relative;">
+                            <iframe id="mt-iframe"
+                                src="https://www.marinetraffic.com/en/ais/embed/zoom:9/centery:25.26/centerx:55.30/maptype:1/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:false/remember:false"
+                                width="100%" height="100%" frameborder="0" title="MarineTraffic Map"></iframe>
+                        </div>
+                    </div>
+                    <!-- VIEW 3: DUBAI TRADE -->
+                    <div id="view-vessel-dubai" style="display:none;">
+                        <div class="vessel-iframe-container" style="position:relative; height:600px;">
+                            <div
+                                style="background:var(--bg-secondary); padding:10px; border-bottom:1px solid var(--border-color); font-size:0.85rem; color:var(--text-secondary); text-align:center; display:flex; align-items:center; justify-content:center; gap:10px;">
+                                <span><i class="fas fa-shield-alt"></i> Official Dubai Trade Portal</span>
+                                <a href="https://www.dubaitrade.ae/en/vi-enquiry" target="_blank"
+                                    class="btn btn-xs btn-primary">
+                                    <i class="fas fa-external-link-alt"></i> Open Full Window
+                                </a>
+                            </div>
+                            <iframe id="dubai-iframe" src="https://www.dubaitrade.ae/en/vi-enquiry" width="100%"
+                                height="100%" frameborder="0" title="Dubai Trade Portal"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- VIEW 4: CONTAINER SEARCH -->
+            <div id="view-vessel-container" style="display:none;">
+                <!-- Custom Container Search Header -->
+                <div
+                    style="padding:10px; background:var(--bg-secondary); border-bottom:1px solid var(--border-color); display:flex; gap:10px; align-items:center;">
+                    <span style="font-size:0.9rem; color:var(--text-primary); font-weight:600;"><i
+                            class="fas fa-box"></i> Dubai Trade Portal</span>
+                    <div style="flex:1;"></div>
+                    <button class="btn btn-sm btn-primary" onclick="launchContainerSearch()">
+                        <i class="fas fa-external-link-alt"></i> Open Full Window
+                    </button>
+                </div>
+                <div class="vessel-iframe-container" style="height:600px; position:relative;">
+                    <iframe id="container-iframe" src="https://www.dubaitrade.ae/en/enquiry" width="100%" height="100%"
+                        frameborder="0" title="Dubai Trade Container Tracking"></iframe>
+                </div>
+            </div>
+            </div>
+            </div>
+        </section>
+
+
+
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <span>&copy; 2026 LSOP â€” Logistics Smart Operations Platform &middot; Built for <a
+                    href="#">Lamprell</a></span>
+            <span class="footer-version">v2.0.0</span>
+        </div>
+    </footer>
+
+    <script src="galaxy.js?v=8.1"></script>
+    <script src="data.js?v=8.1"></script>
+    <script src="app.js?v=8.1"></script>
+</body>
+
+</html>
