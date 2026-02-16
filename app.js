@@ -7,7 +7,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 1400);
 
-    initTheme();
+
     initNavigation();
     initLocationDropdowns();
     initEquipmentDropdowns();
@@ -25,53 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadHistory();
 });
 
-// ========================================
-//  THEME SYSTEM
-// ========================================
-function initTheme() {
-    let saved = 'light';
-    try {
-        saved = localStorage.getItem('lsop-theme-corp') || 'light';
-    } catch (e) {
-        console.warn('LocalStorage access denied', e);
-    }
-    applyTheme(saved);
 
-    const toggle = document.getElementById('theme-toggle');
-    if (toggle) {
-        toggle.onclick = function (e) {
-            e.stopPropagation();
-            toggleTheme();
-        };
-    }
-    const mobileTog = document.getElementById('theme-toggle-mobile');
-    if (mobileTog) {
-        mobileTog.onclick = function (e) {
-            e.stopPropagation();
-            toggleTheme();
-        };
-    }
-
-    // Expose for debugging
-    window.toggleTheme = toggleTheme;
-}
-
-function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') || 'light';
-    const next = current === 'dark' ? 'light' : 'dark';
-
-    applyTheme(next);
-
-    try {
-        localStorage.setItem('lsop-theme-corp', next);
-    } catch (e) { }
-
-    showToast('Switched to ' + (next === 'dark' ? 'Dark' : 'Light') + ' mode', 'info');
-}
-
-function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-}
 
 // ========================================
 //  NAVIGATION
@@ -100,6 +54,16 @@ function initNavigation() {
             }
         });
         closeMobileNav();
+
+
+        // Lazy load main panels if needed (specifically for HS Code)
+        if (tabId === 'hscode') {
+            const hscodePanel = document.getElementById('panel-hscode');
+            const iframe = hscodePanel.querySelector('iframe');
+            if (iframe && iframe.dataset.src && !iframe.getAttribute('src')) {
+                iframe.src = iframe.dataset.src;
+            }
+        }
     }
     window._switchTab = switchTab;
 
@@ -290,6 +254,8 @@ window.loadHistoryItem = function (idx) {
     document.getElementById('t-height').value = h.height || '';
     document.getElementById('t-weight').value = h.weight || '';
     document.getElementById('t-qty').value = h.qty || 1;
+
+    updateTransportDashboard(); // Instant update
     showToast('Loaded from history. Click Analyze to re-run.', 'info');
 };
 
@@ -300,6 +266,75 @@ function initTransportEngine() {
     document.getElementById('btn-transport-analyze').addEventListener('click', analyzeTransport);
     document.getElementById('btn-transport-clear').addEventListener('click', clearTransport);
     document.getElementById('btn-transport-to-rates').addEventListener('click', sendTransportToRates);
+
+    // Live Calculation Listeners
+    const inputs = ['t-length', 't-width', 't-height', 't-weight', 't-qty'];
+    inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', updateTransportDashboard);
+    });
+}
+
+function updateTransportDashboard() {
+    const length = parseFloat(document.getElementById('t-length').value) || 0;
+    const width = parseFloat(document.getElementById('t-width').value) || 0;
+    const height = parseFloat(document.getElementById('t-height').value) || 0;
+    const unitWeight = parseFloat(document.getElementById('t-weight').value) || 0;
+    const qty = parseInt(document.getElementById('t-qty').value) || 1;
+
+    const totalWeight = unitWeight * qty;
+    const cbm = length * width * height * qty;
+    const density = cbm > 0 ? totalWeight / cbm : 0;
+
+    // Estimate transport height (assuming 1.5m deck if not analyzed yet)
+    const estTransportHeight = height > 0 ? (height + 1.5) : 0;
+    document.getElementById('d-transport-height').textContent = formatNum(estTransportHeight, 2) + ' m';
+
+    // Update Dashboard Cards immediately
+    document.getElementById('d-total-weight').textContent = formatNum(totalWeight) + ' kg';
+    document.getElementById('d-cbm').textContent = formatNum(cbm, 2) + ' m³';
+    document.getElementById('d-density').textContent = formatNum(density, 1) + ' kg/m³';
+}
+
+// Global helper for formatting numbers consistent with existing code
+window.formatNum = function (num, decimals = 0) {
+    if (num === null || num === undefined || isNaN(num)) return '-';
+    // Handle string inputs gracefully
+    const n = parseFloat(num);
+    if (isNaN(n)) return '-';
+
+    return n.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+    });
+};
+
+function clearTransport() {
+    document.getElementById('t-length').value = '';
+    document.getElementById('t-width').value = '';
+    document.getElementById('t-height').value = '';
+    document.getElementById('t-weight').value = '';
+    document.getElementById('t-qty').value = '1';
+    document.getElementById('t-mode').value = 'auto';
+    document.getElementById('t-origin').value = '';
+    document.getElementById('t-destination').value = '';
+
+    // Clear results
+    document.getElementById('transport-results').style.display = 'none';
+    document.getElementById('vehicle-comparison').style.display = 'none';
+
+    updateTransportDashboard();
+    showToast('Form cleared.', 'info');
+}
+
+function sendTransportToRates() {
+    const origin = document.getElementById('t-origin').value;
+    const dest = document.getElementById('t-destination').value;
+
+    if (origin) document.getElementById('r-from').value = origin;
+    if (dest) document.getElementById('r-to').value = dest;
+
+    window._switchTab('rates');
+    showToast('Navigated to Rate Finder with details.', 'success');
 }
 
 function analyzeTransport() {
@@ -323,10 +358,10 @@ function analyzeTransport() {
     const cbm = length * width * height * qty;
     const density = cbm > 0 ? totalWeight / cbm : 0;
 
-    // Animated dashboard values
-    animateValue(document.getElementById('d-total-weight'), totalWeight, ' kg', 700);
-    animateValue(document.getElementById('d-cbm'), cbm, ' m³', 700, 3);
-    animateValue(document.getElementById('d-density'), density, ' kg/m³', 700, 1);
+    // Live dashboard update
+    updateTransportDashboard();
+
+    const estTransportHeight = height + 1.5; // used for fallback logic later
 
     // Road analysis
     if (mode === 'road' || mode === 'auto') {
@@ -452,19 +487,19 @@ function performRoadAnalysis(length, width, height, totalWeight, cbm, density) {
         }
     });
     if (!hasFlags) {
-        complianceFlags.innerHTML = `<span class="compliance-flag flag-no"><i class="fas fa-circle-check"></i> No compliance flags — standard movement</span>`;
+        complianceFlags.innerHTML = `<span class="compliance-flag flag-no"><i class="fas fa-circle-check"></i> No compliance flags - standard movement</span>`;
     }
 
     // Notes
     let notes = [];
-    if (recommended) notes.push(`<strong>Vehicle:</strong> ${recommended.name} — ${recommended.notes}`);
+    if (recommended) notes.push(`<strong>Vehicle:</strong> ${recommended.name} - ${recommended.notes}`);
     else notes.push(`<strong>⚠ No standard vehicle can handle this cargo.</strong> Consider SPMT or multi-axle modular transport.`);
     if (isOverwidth) notes.push(`<strong>Overwidth:</strong> ${formatNum(width, 2)}m exceeds 2.55m road limit.`);
     if (isOverheight) notes.push(`<strong>Overheight:</strong> ${formatNum(transportHeight, 2)}m exceeds 4.2m clearance.`);
-    if (needsEscort) notes.push(`<strong>Escort:</strong> Width >3.0m — escort/pilot vehicle mandatory.`);
+    if (needsEscort) notes.push(`<strong>Escort:</strong> Width >3.0m - escort/pilot vehicle mandatory.`);
     if (needsRouteSurvey) notes.push(`<strong>Route Survey:</strong> Extreme OOG requires pre-survey.`);
     if (needsNightMove) notes.push(`<strong>Night Movement:</strong> Restricted to night-time only.`);
-    if (density > 1000) notes.push(`<strong>Heavy Cargo:</strong> Density ${formatNum(density, 0)} kg/m³ — check deck weight distribution.`);
+    if (density > 1000) notes.push(`<strong>Heavy Cargo:</strong> Density ${formatNum(density, 0)} kg/m³ - check deck weight distribution.`);
     operationalNotes.innerHTML = notes.join('<br>');
 
     // Vehicle table
@@ -493,11 +528,11 @@ function performRoadAnalysis(length, width, height, totalWeight, cbm, density) {
     // Add to history
     const now = new Date();
     saveToHistory({
-        label: `${formatNum(length, 1)}×${formatNum(width, 1)}×${formatNum(height, 1)}m · ${formatNum(totalWeight)} kg`,
+        label: `${formatNum(length, 1)}×${formatNum(width, 1)}×${formatNum(height, 1)}m - ${formatNum(totalWeight)} kg`,
         vehicle: recommended ? recommended.name : 'No match',
         length, width, height, weight: document.getElementById('t-weight').value, qty: document.getElementById('t-qty').value,
         risk: riskLevel,
-        time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + ' · ' + now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + ' - ' + now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     });
 
     // Activate sea badge if auto mode
@@ -517,7 +552,7 @@ function clearTransport() {
     document.getElementById('transport-results').style.display = 'none';
     document.getElementById('vehicle-comparison').style.display = 'none';
     ['d-total-weight', 'd-cbm', 'd-transport-height', 'd-density'].forEach(id => {
-        document.getElementById(id).textContent = '—';
+        document.getElementById(id).textContent = '-';
     });
     showToast('Cleared.', 'info');
 }
@@ -668,9 +703,9 @@ function analyzeSeaFreight() {
             <td>${c.intWidth >= 999 ? '∞' : formatNum(c.intWidth, 2)}</td>
             <td>${c.intHeight >= 999 ? '∞' : formatNum(c.intHeight, 2)}</td>
             <td>${formatNum(c.payload)}</td>
-            <td>${c.cbm ? formatNum(c.cbm, 1) : '—'}</td>
+            <td>${c.cbm ? formatNum(c.cbm, 1) : '-'}</td>
             <td class="${c.fits ? 'icon-check' : 'icon-cross'}"><i class="fas fa-${c.fits ? 'circle-check' : 'circle-xmark'}"></i></td>
-            <td>${c.name === 'Breakbulk' ? '—' : `<span class="${c.oog ? 'icon-cross' : 'icon-check'}"><i class="fas fa-${c.oog ? 'triangle-exclamation' : 'check'}"></i></span>`}</td>
+            <td>${c.name === 'Breakbulk' ? '-' : `<span class="${c.oog ? 'icon-cross' : 'icon-check'}"><i class="fas fa-${c.oog ? 'triangle-exclamation' : 'check'}"></i></span>`}</td>
         `;
         tbody.appendChild(tr);
     });
@@ -686,7 +721,7 @@ function clearSeaFreight() {
     document.getElementById('s-qty').value = '1';
     document.getElementById('sea-results').style.display = 'none';
     document.getElementById('container-comparison').style.display = 'none';
-    ['sd-weight', 'sd-cbm', 'sd-oog', 'sd-recommended'].forEach(id => document.getElementById(id).textContent = '—');
+    ['sd-weight', 'sd-cbm', 'sd-oog', 'sd-recommended'].forEach(id => document.getElementById(id).textContent = '-');
     showToast('Cleared.', 'info');
 }
 
@@ -749,7 +784,7 @@ function searchRates() {
                     <div class="rate-detail"><span class="rate-detail-label">Service</span><span class="rate-detail-value">${r.service}</span></div>
                     <div class="rate-detail"><span class="rate-detail-label">Equipment</span><span class="rate-detail-value">${r.equipment}</span></div>
                     <div class="rate-detail"><span class="rate-detail-label">Rate</span><span class="rate-detail-value" style="color:var(--accent-success);font-family:var(--font-mono);">${r.currency} ${formatNum(r.rate)}</span></div>
-                    <div class="rate-detail"><span class="rate-detail-label">Validity</span><span class="rate-detail-value">${r.validFrom} → ${r.validTo}</span></div>
+                    <div class="rate-detail"><span class="rate-detail-label">Validity</span><span class="rate-detail-value">${r.validFrom} &rarr; ${r.validTo}</span></div>
                     ${r.remarks ? `<div class="rate-detail" style="grid-column:1/-1;"><span class="rate-detail-label">Remarks</span><span class="rate-detail-value" style="color:var(--text-secondary);font-weight:400;">${r.remarks}</span></div>` : ''}
                 </div>
             </div>
@@ -780,7 +815,7 @@ function initLiveConverters() {
     const convertDim = () => {
         const val = parseFloat(dimVal.value);
         if (isNaN(val)) {
-            ['dim-mm', 'dim-cm', 'dim-m', 'dim-ft', 'dim-in'].forEach(id => document.getElementById(id).textContent = '—');
+            ['dim-mm', 'dim-cm', 'dim-m', 'dim-ft', 'dim-in'].forEach(id => document.getElementById(id).textContent = '-');
             return;
         }
         const m = val * DIM_TO_METERS[dimFrom.value];
@@ -798,7 +833,7 @@ function initLiveConverters() {
     const convertWt = () => {
         const val = parseFloat(wtVal.value);
         if (isNaN(val)) {
-            ['wt-kg', 'wt-ton', 'wt-lbs'].forEach(id => document.getElementById(id).textContent = '—');
+            ['wt-kg', 'wt-ton', 'wt-lbs'].forEach(id => document.getElementById(id).textContent = '-');
             return;
         }
         const kg = val * WEIGHT_TO_KG[wtFrom.value];
@@ -999,161 +1034,71 @@ function showToast(message, type = 'info') {
 // ========================================
 //  MODULE 5: VESSEL FINDER
 // ========================================
+// ========================================
+//  MODULE 5: VESSEL FINDER / SHIPMENT SEARCH
+// ========================================
 function initVesselFinder() {
-    const searchBtn = document.getElementById('btn-vessel-search');
-    const clearBtn = document.getElementById('btn-vessel-clear');
-    const searchInput = document.getElementById('vessel-name-input');
-    const statusEl = document.getElementById('vessel-search-status');
-    const refreshEl = document.getElementById('vessel-last-refresh');
-    const historyEl = document.getElementById('vessel-history');
-    const clearHistoryBtn = document.getElementById('btn-vessel-clear-history');
-    const quickBtns = document.querySelectorAll('.vessel-quick-btn');
+    // Current UI uses 'vessel-search-input' for map search
+    // and 'mt-search-launch' for MarineTraffic search.
+    // The previous code targeted 'vessel-name-input' which might be from a legacy version.
 
-    if (!searchBtn || !searchInput) return;
+    // We can keep history logic if we want to bind it to the new search function,
+    // but for "fasten it - remove unwanted codes", we should strip down to what matches the HTML.
 
-    // Load search history from localStorage
-    let vesselHistory = JSON.parse(localStorage.getItem('lsop-vessel-history') || '[]');
-
-    function renderHistory() {
-        if (!historyEl) return;
-        if (vesselHistory.length === 0) {
-            historyEl.innerHTML = '<div class="empty-state" style="padding:var(--space-xl);"><i class="fas fa-ship"></i><p>No vessel searches yet. Search for a vessel to see it here.</p></div>';
-            return;
-        }
-        historyEl.innerHTML = vesselHistory.map(function (item) {
-            return '<div class="history-item" style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-sm) var(--space-md);border-bottom:1px solid var(--border-subtle);cursor:pointer;" data-vessel="' + item.name + '">' +
-                '<div style="display:flex;align-items:center;gap:var(--space-sm);">' +
-                '<i class="fas fa-ship" style="color:var(--accent-primary);font-size:0.75rem;"></i>' +
-                '<div><div style="font-weight:600;font-size:0.82rem;color:var(--text-primary);">' + item.name + '</div>' +
-                '<div style="font-size:0.7rem;color:var(--text-muted);">' + item.time + '</div></div></div>' +
-                '<i class="fas fa-external-link-alt" style="color:var(--text-muted);font-size:0.65rem;"></i></div>';
-        }).join('');
-        historyEl.querySelectorAll('.history-item').forEach(function (el) {
-            el.addEventListener('click', function () {
-                searchInput.value = el.dataset.vessel;
-                searchVessel();
-            });
+    const mapSearchInput = document.getElementById('vessel-search-input');
+    if (mapSearchInput) {
+        mapSearchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') searchExternalVessel();
         });
     }
 
-    function searchVessel() {
-        const vesselName = searchInput.value.trim();
-        if (!vesselName) {
-            showToast('Please enter a vessel name, IMO, or MMSI.', 'warning');
-            return;
-        }
-        if (statusEl) {
-            statusEl.innerHTML = '<i class="fas fa-external-link-alt" style="color:var(--accent-primary)"></i> Opening <strong>"' + vesselName + '"</strong> on MarineTraffic in a new tab...';
-        }
-        showToast('Opening "' + vesselName + '" on MarineTraffic...', 'info');
-
-        // Open MarineTraffic search in new tab (bypasses iframe restrictions)
-        var encodedName = encodeURIComponent(vesselName);
-        var searchUrl = 'https://www.marinetraffic.com/en/ais/index/search:all/keyword:' + encodedName;
-        window.open(searchUrl, '_blank');
-
-        // Update last search time
-        var now = new Date();
-        var timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        if (refreshEl) refreshEl.textContent = timeStr;
-
-        // Add to history
-        vesselHistory = vesselHistory.filter(function (h) { return h.name !== vesselName; });
-        vesselHistory.unshift({ name: vesselName, time: timeStr });
-        if (vesselHistory.length > 10) vesselHistory.pop();
-        localStorage.setItem('lsop-vessel-history', JSON.stringify(vesselHistory));
-        renderHistory();
-
-        setTimeout(function () {
-            if (statusEl) {
-                statusEl.innerHTML = '<i class="fas fa-circle-check" style="color:var(--accent-success)"></i> Opened <strong>"' + vesselName + '"</strong> on MarineTraffic. Check the new browser tab for results.';
-            }
-        }, 1500);
-    }
-
-    searchBtn.addEventListener('click', searchVessel);
-    searchInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); searchVessel(); }
-    });
-
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
-            searchInput.value = '';
-            if (statusEl) statusEl.innerHTML = '';
-            searchInput.focus();
+    const mtSearchInput = document.getElementById('mt-search-launch');
+    if (mtSearchInput) {
+        mtSearchInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') launchMarineTraffic();
         });
     }
 
-    if (clearHistoryBtn) {
-        clearHistoryBtn.addEventListener('click', function () {
-            vesselHistory = [];
-            localStorage.removeItem('lsop-vessel-history');
-            renderHistory();
-            showToast('Vessel search history cleared.', 'info');
-        });
-    }
-
-    quickBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            searchInput.value = btn.dataset.vessel;
-            searchVessel();
-        });
-    });
-
-    if (refreshEl && vesselHistory.length > 0) {
-        refreshEl.textContent = vesselHistory[0].time;
-    } else if (refreshEl) {
-        refreshEl.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }
-
-    renderHistory();
+    // Initialize with default view if not set
+    // switchShipmentView('map');
 }
 
-// --- Vessel View Switcher ---
-// --- Vessel View Switcher ---
-window.switchVesselView = function (view) {
-    const mapBtn = document.getElementById('btn-vessel-map');
-    const marineBtn = document.getElementById('btn-vessel-marine');
-    const dubaiBtn = document.getElementById('btn-vessel-dubai');
+// --- Shipment Search View Switcher ---
+window.switchShipmentView = function (view) {
+    const views = ['map', 'marine', 'dubai', 'container'];
 
-    const mapView = document.getElementById('view-vessel-map');
-    const marineView = document.getElementById('view-vessel-marine');
-    const dubaiView = document.getElementById('view-vessel-dubai');
+    views.forEach(v => {
+        const btn = document.getElementById(`btn-vessel-${v}`);
+        const el = document.getElementById(`view-vessel-${v}`);
 
-    // Helper to reset state
-    const reset = (btn, el) => {
-        if (btn) {
-            btn.classList.remove('btn-primary');
-            btn.classList.add('btn-ghost');
+        if (view === v) {
+            // Activate button
+            if (btn) {
+                btn.classList.remove('btn-ghost');
+                btn.classList.add('btn-primary');
+            }
+            // Show view
+            if (el) {
+                el.style.display = 'block';
+                // Lazy load iframe if needed
+                const iframe = el.querySelector('iframe');
+                if (iframe && iframe.dataset.src && !iframe.getAttribute('src')) {
+                    iframe.src = iframe.dataset.src;
+                }
+            }
+        } else {
+            // Deactivate
+            if (btn) {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-ghost');
+            }
+            if (el) el.style.display = 'none';
         }
-        if (el) el.style.display = 'none';
-    };
-
-    reset(mapBtn, mapView);
-    reset(marineBtn, marineView);
-    reset(dubaiBtn, dubaiView);
-
-    // Activate selected
-    if (view === 'map') {
-        if (mapBtn) {
-            mapBtn.classList.remove('btn-ghost');
-            mapBtn.classList.add('btn-primary');
-        }
-        if (mapView) mapView.style.display = 'block';
-    } else if (view === 'marine') {
-        if (marineBtn) {
-            marineBtn.classList.remove('btn-ghost');
-            marineBtn.classList.add('btn-primary');
-        }
-        if (marineView) marineView.style.display = 'block';
-    } else {
-        if (dubaiBtn) {
-            dubaiBtn.classList.remove('btn-ghost');
-            dubaiBtn.classList.add('btn-primary');
-        }
-        if (dubaiView) dubaiView.style.display = 'block';
-    }
+    });
 };
+
+// Aliases for compatibility if needed
+window.switchVesselView = window.switchShipmentView;
 
 window.searchExternalVessel = function () {
     const input = document.getElementById('vessel-search-input');
@@ -1205,69 +1150,10 @@ window.launchMarineTraffic = function () {
         return;
     }
 
-    const url = 'https://www.marinetraffic.com/en/ais/index/search:all/keyword:' + encodeURIComponent(query);
-    window.open(url, 'MarineTrafficLaunch', 'width=1200,height=800,scrollbars=yes,resizable=yes');
-    showToast('Launching MarineTraffic...', 'info');
+    // Open the main search page directly to avoid strict URL blocking on queries
+    const url = 'https://www.marinetraffic.com/en/ais/index/search/all';
+
+    // Open in new tab
+    window.open(url, '_blank');
+    showToast('Opening MarineTraffic Search Page... Please type name there.', 'info');
 };
-
-// --- Shipment Search View Switcher ---
-window.switchShipmentView = function (view) {
-    const mapBtn = document.getElementById('btn-vessel-map');
-    const marineBtn = document.getElementById('btn-vessel-marine');
-    const dubaiBtn = document.getElementById('btn-vessel-dubai');
-    const containerBtn = document.getElementById('btn-vessel-container');
-
-    const mapView = document.getElementById('view-vessel-map');
-    const marineView = document.getElementById('view-vessel-marine');
-    const dubaiView = document.getElementById('view-vessel-dubai');
-    const containerView = document.getElementById('view-vessel-container');
-
-    // Helper to reset state
-    const reset = (btn, el) => {
-        if (btn) {
-            btn.classList.remove('btn-primary');
-            btn.classList.add('btn-ghost');
-        }
-        if (el) el.style.display = 'none';
-    };
-
-    reset(mapBtn, mapView);
-    reset(marineBtn, marineView);
-    reset(dubaiBtn, dubaiView);
-    reset(containerBtn, containerView);
-
-    // Activate selected
-    if (view === 'map') {
-        if (mapBtn) {
-            mapBtn.classList.remove('btn-ghost');
-            mapBtn.classList.add('btn-primary');
-        }
-        if (mapView) mapView.style.display = 'block';
-    } else if (view === 'marine') {
-        if (marineBtn) {
-            marineBtn.classList.remove('btn-ghost');
-            marineBtn.classList.add('btn-primary');
-        }
-        if (marineView) marineView.style.display = 'block';
-    } else if (view === 'dubai') {
-        if (dubaiBtn) {
-            dubaiBtn.classList.remove('btn-ghost');
-            dubaiBtn.classList.add('btn-primary');
-        }
-        if (dubaiView) dubaiView.style.display = 'block';
-    } else {
-        // Container
-        if (containerBtn) {
-            containerBtn.classList.remove('btn-ghost');
-            containerBtn.classList.add('btn-primary');
-        }
-        if (containerView) containerView.style.display = 'block';
-    }
-};
-
-window.launchContainerSearch = function () {
-    window.open('https://www.dubaitrade.ae/en/enquiry', 'ContainerSearch', 'width=1200,height=800,scrollbars=yes,resizable=yes');
-    showToast('Opening Dubai Trade Portal...', 'info');
-};
-// Backward compatibility
-window.switchVesselView = window.switchShipmentView;

@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -62,17 +62,14 @@
                     <i class="fas fa-search-location"></i><span>Shipment Search</span>
                     <span class="tab-badge" id="badge-vessel"></span>
                 </button>
+                <button class="nav-tab" data-tab="hscode" id="nav-hscode">
+                    <i class="fas fa-barcode"></i><span>HS Code Finder</span>
+                    <span class="tab-badge" id="badge-hscode"></span>
+                </button>
             </nav>
 
             <div class="header-actions">
-                <!-- Theme Toggle -->
-                <div class="theme-toggle" id="theme-toggle" title="Toggle Light/Dark Theme">
-                    <div class="theme-toggle-track">
-                        <i class="fas fa-sun"></i>
-                        <i class="fas fa-moon"></i>
-                    </div>
-                    <div class="theme-toggle-knob"></div>
-                </div>
+
 
                 <button class="icon-btn" id="btn-export" title="Export to CSV">
                     <i class="fas fa-file-csv"></i>
@@ -103,17 +100,8 @@
             Calculator</button>
         <button class="mobile-nav-item" data-tab="vessel"><i class="fas fa-location-crosshairs"></i> Vessel
             Finder</button>
-        <hr style="border:none; border-top:1px solid var(--border-color); margin:var(--space-lg) 0;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-md);">
-            <span style="font-size:0.82rem;color:var(--text-secondary);">Theme</span>
-            <div class="theme-toggle" id="theme-toggle-mobile" title="Toggle Theme">
-                <div class="theme-toggle-track">
-                    <i class="fas fa-sun"></i>
-                    <i class="fas fa-moon"></i>
-                </div>
-                <div class="theme-toggle-knob"></div>
-            </div>
-        </div>
+        <button class="mobile-nav-item" data-tab="hscode"><i class="fas fa-barcode"></i> HS Code Finder</button>
+
     </div>
 
     <!-- ===== MAIN CONTENT ===== -->
@@ -135,28 +123,28 @@
                     <div class="dash-icon icon-blue"><i class="fas fa-weight-hanging"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Total Weight</span>
-                        <span class="dash-value" id="d-total-weight">â€”</span>
+                        <span class="dash-value" id="d-total-weight">-</span>
                     </div>
                 </div>
                 <div class="dash-card">
                     <div class="dash-icon icon-cyan"><i class="fas fa-cube"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Volume (CBM)</span>
-                        <span class="dash-value" id="d-cbm">â€”</span>
+                        <span class="dash-value" id="d-cbm">-</span>
                     </div>
                 </div>
                 <div class="dash-card">
                     <div class="dash-icon icon-amber"><i class="fas fa-arrows-alt-v"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Transport Height</span>
-                        <span class="dash-value" id="d-transport-height">â€”</span>
+                        <span class="dash-value" id="d-transport-height">-</span>
                     </div>
                 </div>
                 <div class="dash-card">
                     <div class="dash-icon icon-green"><i class="fas fa-compress-alt"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Density</span>
-                        <span class="dash-value" id="d-density">â€”</span>
+                        <span class="dash-value" id="d-density">-</span>
                     </div>
                 </div>
             </div>
@@ -275,7 +263,7 @@
             <div class="card glass-card animate-in" id="transport-results" style="display:none;">
                 <div class="card-header">
                     <h3><i class="fas fa-truck-front"></i> Road Transport Recommendation</h3>
-                    <span class="risk-badge" id="road-risk-badge">â€”</span>
+                    <span class="risk-badge" id="road-risk-badge">-</span>
                 </div>
                 <div class="card-body">
                     <div class="result-grid" id="road-result-grid"></div>
@@ -299,8 +287,8 @@
                                 <th>Deck L (m)</th>
                                 <th>Deck W (m)</th>
                                 <th>Deck H (m)</th>
-                                <th>Weight âœ“</th>
-                                <th>Length âœ“</th>
+                                <th>Weight &check;</th>
+                                <th>Length &check;</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -326,28 +314,28 @@
                     <div class="dash-icon icon-blue"><i class="fas fa-weight-hanging"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Total Weight</span>
-                        <span class="dash-value" id="sd-weight">â€”</span>
+                        <span class="dash-value" id="sd-weight">-</span>
                     </div>
                 </div>
                 <div class="dash-card">
                     <div class="dash-icon icon-cyan"><i class="fas fa-cube"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Volume (CBM)</span>
-                        <span class="dash-value" id="sd-cbm">â€”</span>
+                        <span class="dash-value" id="sd-cbm">-</span>
                     </div>
                 </div>
                 <div class="dash-card">
                     <div class="dash-icon icon-red"><i class="fas fa-exclamation-triangle"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">OOG Status</span>
-                        <span class="dash-value" id="sd-oog">â€”</span>
+                        <span class="dash-value" id="sd-oog">-</span>
                     </div>
                 </div>
                 <div class="dash-card">
                     <div class="dash-icon icon-green"><i class="fas fa-box-open"></i></div>
                     <div class="dash-info">
                         <span class="dash-label">Recommended</span>
-                        <span class="dash-value" id="sd-recommended" style="font-size:0.9rem">â€”</span>
+                        <span class="dash-value" id="sd-recommended" style="font-size:0.9rem">-</span>
                     </div>
                 </div>
             </div>
@@ -411,7 +399,7 @@
                 <div class="card glass-card animate-in delay-2" id="sea-results" style="display:none;">
                     <div class="card-header">
                         <h3><i class="fas fa-ship"></i> Container Recommendation</h3>
-                        <span class="risk-badge" id="sea-risk-badge">â€”</span>
+                        <span class="risk-badge" id="sea-risk-badge">-</span>
                     </div>
                     <div class="card-body">
                         <div class="result-grid" id="sea-result-grid"></div>
@@ -450,7 +438,7 @@
         <section class="tab-panel" id="panel-rates">
             <div class="panel-header">
                 <div class="panel-header-text">
-                    <h2><i class="fas fa-search-dollar"></i> Rate Finder â€” Part ID Lookup</h2>
+                    <h2><i class="fas fa-search-dollar"></i> Rate Finder &mdash; Part ID Lookup</h2>
                     <p>Retrieve Part IDs, approved rates, currency, and validity based on route and service selection.
                     </p>
                 </div>
@@ -572,11 +560,11 @@
                             </div>
                         </div>
                         <div class="conversion-results" id="dim-results">
-                            <div class="conv-row"><span>mm</span><span id="dim-mm">â€”</span></div>
-                            <div class="conv-row"><span>cm</span><span id="dim-cm">â€”</span></div>
-                            <div class="conv-row"><span>m</span><span id="dim-m">â€”</span></div>
-                            <div class="conv-row"><span>ft</span><span id="dim-ft">â€”</span></div>
-                            <div class="conv-row"><span>in</span><span id="dim-in">â€”</span></div>
+                            <div class="conv-row"><span>mm</span><span id="dim-mm">-</span></div>
+                            <div class="conv-row"><span>cm</span><span id="dim-cm">-</span></div>
+                            <div class="conv-row"><span>m</span><span id="dim-m">-</span></div>
+                            <div class="conv-row"><span>ft</span><span id="dim-ft">-</span></div>
+                            <div class="conv-row"><span>in</span><span id="dim-in">-</span></div>
                         </div>
                     </div>
                 </div>
@@ -606,9 +594,9 @@
                             </div>
                         </div>
                         <div class="conversion-results" id="wt-results">
-                            <div class="conv-row"><span>kg</span><span id="wt-kg">â€”</span></div>
-                            <div class="conv-row"><span>ton</span><span id="wt-ton">â€”</span></div>
-                            <div class="conv-row"><span>lbs</span><span id="wt-lbs">â€”</span></div>
+                            <div class="conv-row"><span>kg</span><span id="wt-kg">-</span></div>
+                            <div class="conv-row"><span>ton</span><span id="wt-ton">-</span></div>
+                            <div class="conv-row"><span>lbs</span><span id="wt-lbs">-</span></div>
                         </div>
                     </div>
                 </div>
@@ -843,17 +831,15 @@
                         <button class="btn btn-sm btn-primary" id="btn-vessel-map" onclick="switchShipmentView('map')">
                             <i class="fas fa-satellite"></i> VesselFinder
                         </button>
-                        <button class="btn btn-sm btn-ghost" id="btn-vessel-marine"
-                            onclick="switchShipmentView('marine')">
-                            <i class="fas fa-map-marked-alt"></i> MarineTraffic
+                        <button class="btn btn-ghost" id="btn-vessel-marine" onclick="switchShipmentView('marine')">
+                            <i class="fas fa-ship"></i> MarineTraffic
                         </button>
-                        <button class="btn btn-sm btn-ghost" id="btn-vessel-dubai"
-                            onclick="switchShipmentView('dubai')">
+                        <button class="btn btn-ghost" id="btn-vessel-dubai" onclick="switchShipmentView('dubai')">
                             <i class="fas fa-building-columns"></i> Dubai Trade
                         </button>
-                        <button class="btn btn-sm btn-ghost" id="btn-vessel-container"
+                        <button class="btn btn-ghost" id="btn-vessel-container"
                             onclick="switchShipmentView('container')">
-                            <i class="fas fa-box-open"></i> Container Search
+                            <i class="fas fa-box-open"></i> Container
                         </button>
                     </div>
                 </div>
@@ -874,7 +860,7 @@
                         <div class="vessel-iframe-container" id="vessel-map-container">
                             <iframe id="vessel-iframe"
                                 src="https://www.vesselfinder.com/aismap?zoom=9&lat=25.26&lon=55.00&names=true"
-                                width="100%" height="550" frameborder="0" title="Live AIS Map"></iframe>
+                                width="100%" height="550" frameborder="0" title="Live AIS Map" loading="lazy"></iframe>
                         </div>
                     </div>
                     <!-- VIEW 2: MARINETRAFFIC -->
@@ -891,47 +877,48 @@
                             </button>
                         </div>
                         <!-- MT Frame -->
-                        <div class="vessel-iframe-container" style="height:600px; position:relative;">
+                        <div class="vessel-iframe-container" style="height:600px; position:relative; background:white;">
                             <iframe id="mt-iframe"
-                                src="https://www.marinetraffic.com/en/ais/embed/zoom:9/centery:25.26/centerx:55.30/maptype:1/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:false/remember:false"
+                                src="https://www.marinetraffic.com/en/ais/embed/zoom:4/centery:25.0/centerx:-12.0/maptype:1/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:false/remember:false"
                                 width="100%" height="100%" frameborder="0" title="MarineTraffic Map"></iframe>
                         </div>
                     </div>
-                    <!-- VIEW 3: DUBAI TRADE -->
-                    <div id="view-vessel-dubai" style="display:none;">
-                        <div class="vessel-iframe-container" style="position:relative; height:600px;">
-                            <div
-                                style="background:var(--bg-secondary); padding:10px; border-bottom:1px solid var(--border-color); font-size:0.85rem; color:var(--text-secondary); text-align:center; display:flex; align-items:center; justify-content:center; gap:10px;">
-                                <span><i class="fas fa-shield-alt"></i> Official Dubai Trade Portal</span>
-                                <a href="https://www.dubaitrade.ae/en/vi-enquiry" target="_blank"
-                                    class="btn btn-xs btn-primary">
-                                    <i class="fas fa-external-link-alt"></i> Open Full Window
-                                </a>
-                            </div>
-                            <iframe id="dubai-iframe" src="https://www.dubaitrade.ae/en/vi-enquiry" width="100%"
-                                height="100%" frameborder="0" title="Dubai Trade Portal"></iframe>
-                        </div>
+                </div>
+                <div id="view-vessel-dubai" style="display:none;">
+                    <div class="vessel-iframe-container" style="position:relative; height:800px;">
+                        <iframe id="dubai-iframe" src="https://www.dubaitrade.ae/en/vi-enquiry" width="100%"
+                            height="100%" frameborder="0" title="Dubai Trade Portal"></iframe>
+                    </div>
+                </div>
+
+                <!-- VIEW 4: CONTAINER SEARCH -->
+                <div id="view-vessel-container" style="display:none;">
+                    <div class="vessel-iframe-container" style="position:relative; height:800px;">
+                        <iframe id="container-iframe" src="https://www.dubaitrade.ae/en/enquiry" width="100%"
+                            height="100%" frameborder="0" title="Dubai Trade Container Tracking"></iframe>
                     </div>
                 </div>
             </div>
-            <!-- VIEW 4: CONTAINER SEARCH -->
-            <div id="view-vessel-container" style="display:none;">
-                <!-- Custom Container Search Header -->
-                <div
-                    style="padding:10px; background:var(--bg-secondary); border-bottom:1px solid var(--border-color); display:flex; gap:10px; align-items:center;">
-                    <span style="font-size:0.9rem; color:var(--text-primary); font-weight:600;"><i
-                            class="fas fa-box"></i> Dubai Trade Portal</span>
-                    <div style="flex:1;"></div>
-                    <button class="btn btn-sm btn-primary" onclick="launchContainerSearch()">
-                        <i class="fas fa-external-link-alt"></i> Open Full Window
-                    </button>
-                </div>
-                <div class="vessel-iframe-container" style="height:600px; position:relative;">
-                    <iframe id="container-iframe" src="https://www.dubaitrade.ae/en/enquiry" width="100%" height="100%"
-                        frameborder="0" title="Dubai Trade Container Tracking"></iframe>
-                </div>
             </div>
             </div>
+        </section>
+
+        <!-- ====================== MODULE 6: HS CODE FINDER ====================== -->
+        <section class="tab-panel" id="panel-hscode">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-barcode"></i> HS Code Finder</h2>
+                    <p>Search for Harmonized System codes using the official Dubai Customs Al Munasiq portal.</p>
+                </div>
+            </div>
+
+            <div class="card glass-card animate-in delay-1">
+                <div class="card-body" style="padding:0;">
+                    <div class="vessel-iframe-container" style="height:800px; position:relative;">
+                        <iframe id="hscode-iframe" src="https://almunasiq.dubaicustoms.gov.ae/landing" width="100%"
+                            height="100%" frameborder="0" title="HS Code Finder"></iframe>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -951,7 +938,7 @@
         </div>
     </footer>
 
-    <script src="galaxy.js?v=8.1"></script>
+
     <script src="data.js?v=8.1"></script>
     <script src="app.js?v=8.1"></script>
 </body>
