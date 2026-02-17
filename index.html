@@ -4,29 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSOP â€” Logistics Smart Operations Platform</title>
+    <title>LSOP – Logistics Smart Operations Platform</title>
     <meta name="description"
-        content="Logistics Smart Operations Platform â€” Transport Decision Engine, Rate Finder, Cargo Calculator for logistics professionals.">
+        content="Logistics Smart Operations Platform – Transport Decision Engine, Rate Finder, Cargo Calculator for logistics professionals.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=8.1">
+    <link rel="stylesheet" href="styles.css?v=11.0">
 </head>
 
 <body>
-    <div class="noise-overlay"></div>
-
     <!-- Loading Screen -->
     <div id="loading-screen" class="loading-screen">
         <div class="loader-content">
-            <div class="loader-logo"><i class="fas fa-truck-moving"></i></div>
+            <div class="loader-ring">
+                <div class="loader-ring-inner"></div>
+                <div class="loader-logo-center"><i class="fas fa-cubes"></i></div>
+            </div>
+            <h2 class="loader-title">LSOP</h2>
             <div class="loader-bar">
                 <div class="loader-bar-fill"></div>
             </div>
-            <p class="loader-text">Initializing LSOP...</p>
+            <p class="loader-text">Powering logistics intelligence...</p>
         </div>
     </div>
 
@@ -69,8 +71,9 @@
             </nav>
 
             <div class="header-actions">
-
-
+                <button class="icon-btn" id="btn-command-palette" title="Command Palette (Ctrl+K)">
+                    <i class="fas fa-terminal"></i>
+                </button>
                 <button class="icon-btn" id="btn-export" title="Export to CSV">
                     <i class="fas fa-file-csv"></i>
                 </button>
@@ -79,6 +82,9 @@
                 </button>
                 <button class="icon-btn" id="btn-fullscreen" title="Fullscreen">
                     <i class="fas fa-expand"></i>
+                </button>
+                <button class="icon-btn theme-toggle" id="btn-theme" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
                 </button>
                 <button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
             </div>
@@ -98,14 +104,87 @@
         <button class="mobile-nav-item" data-tab="rates"><i class="fas fa-search-dollar"></i> Rate Finder</button>
         <button class="mobile-nav-item" data-tab="calculator"><i class="fas fa-calculator"></i> Cargo
             Calculator</button>
-        <button class="mobile-nav-item" data-tab="vessel"><i class="fas fa-location-crosshairs"></i> Vessel
-            Finder</button>
+        <button class="mobile-nav-item" data-tab="vessel"><i class="fas fa-location-crosshairs"></i> Shipment
+            Search</button>
         <button class="mobile-nav-item" data-tab="hscode"><i class="fas fa-barcode"></i> HS Code Finder</button>
+    </div>
 
+    <!-- Command Palette Modal -->
+    <div class="command-palette-overlay" id="command-palette-overlay">
+        <div class="command-palette" id="command-palette">
+            <div class="command-palette-header">
+                <i class="fas fa-search"></i>
+                <input type="text" id="command-input" placeholder="Type a command or search..." autocomplete="off">
+                <span class="kbd">ESC</span>
+            </div>
+            <div class="command-palette-results" id="command-results"></div>
+        </div>
     </div>
 
     <!-- ===== MAIN CONTENT ===== -->
     <main class="main-content">
+
+        <!-- Welcome Hero Banner -->
+        <div class="welcome-hero" id="welcome-hero">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="hero-greeting" id="hero-greeting">Good Evening</div>
+                    <h2 class="hero-title">Logistics Smart Operations Platform</h2>
+                    <p class="hero-subtitle">Your all-in-one toolkit for transport decisions, freight analysis, and
+                        shipment tracking.</p>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-icon"><i class="fas fa-route"></i></div>
+                        <div class="hero-stat-number" id="hs-vehicles">10</div>
+                        <div class="hero-stat-label">Vehicles</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-icon"><i class="fas fa-ship"></i></div>
+                        <div class="hero-stat-number" id="hs-containers">8</div>
+                        <div class="hero-stat-label">Containers</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="hero-stat-number" id="hs-rates">0</div>
+                        <div class="hero-stat-label">Rate Cards</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="hero-stat-number" id="hs-locations">0</div>
+                        <div class="hero-stat-label">Locations</div>
+                    </div>
+                    <div class="hero-stat-card">
+                        <div class="hero-stat-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div class="hero-stat-number" id="hs-analyses">0</div>
+                        <div class="hero-stat-label">Analyses</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Rate Expiry Alerts -->
+            <div class="hero-alerts" id="hero-alerts"></div>
+            <div class="hero-quick-actions">
+                <span class="hero-qa-label"><i class="fas fa-bolt"></i> Quick Actions</span>
+                <button class="hero-qa-btn" onclick="window._switchTab('transport')">
+                    <i class="fas fa-route"></i> Road Analysis
+                </button>
+                <button class="hero-qa-btn" onclick="window._switchTab('sea')">
+                    <i class="fas fa-ship"></i> Sea Freight
+                </button>
+                <button class="hero-qa-btn" onclick="window._switchTab('rates')">
+                    <i class="fas fa-search-dollar"></i> Rate Finder
+                </button>
+                <button class="hero-qa-btn" onclick="window._switchTab('calculator')">
+                    <i class="fas fa-calculator"></i> Calculator
+                </button>
+                <button class="hero-qa-btn" onclick="openSavedAnalyses()">
+                    <i class="fas fa-bookmark"></i> Saved
+                </button>
+                <button class="hero-qa-btn" onclick="toggleCommandPalette()">
+                    <i class="fas fa-terminal"></i> Commands <span class="kbd" style="margin-left:4px">Ctrl+K</span>
+                </button>
+            </div>
+        </div>
 
         <!-- ====================== MODULE 1: TRANSPORT ENGINE ====================== -->
         <section class="tab-panel active" id="panel-transport">
@@ -114,6 +193,27 @@
                     <h2><i class="fas fa-route"></i> Transport Decision Engine</h2>
                     <p>Automatically recommend the best road vehicle, detect OOG conditions, and flag RTA compliance
                         requirements.</p>
+                </div>
+                <div class="panel-header-actions">
+                    <div class="quick-presets">
+                        <span class="preset-label"><i class="fas fa-magic"></i> Quick Presets:</span>
+                        <button class="preset-btn" data-l="3" data-w="1.5" data-h="1.5" data-wt="2000"
+                            title="Small pipe or steel section">
+                            <i class="fas fa-pipe-section"></i> Small Cargo
+                        </button>
+                        <button class="preset-btn" data-l="6" data-w="2.4" data-h="2.5" data-wt="8000"
+                            title="Standard 6m container-sized cargo">
+                            <i class="fas fa-box"></i> Standard
+                        </button>
+                        <button class="preset-btn" data-l="12" data-w="3.0" data-h="3.5" data-wt="25000"
+                            title="Heavy oversized equipment">
+                            <i class="fas fa-industry"></i> Heavy OOG
+                        </button>
+                        <button class="preset-btn" data-l="15" data-w="4.5" data-h="4.0" data-wt="50000"
+                            title="Super heavy - requires special transport">
+                            <i class="fas fa-truck-monster"></i> Super Heavy
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -263,9 +363,69 @@
             <div class="card glass-card animate-in" id="transport-results" style="display:none;">
                 <div class="card-header">
                     <h3><i class="fas fa-truck-front"></i> Road Transport Recommendation</h3>
-                    <span class="risk-badge" id="road-risk-badge">-</span>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <span class="risk-badge" id="road-risk-badge">-</span>
+                        <button class="btn btn-ghost btn-sm" onclick="copyResults('transport')"
+                            title="Copy results to clipboard">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button class="btn btn-ghost btn-sm" onclick="saveAnalysis('transport')"
+                            title="Save this analysis">
+                            <i class="fas fa-bookmark"></i> Save
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body">
+                    <!-- Utilization Gauge -->
+                    <div class="utilization-section" id="transport-utilization" style="display:none;">
+                        <div class="util-gauges">
+                            <div class="util-gauge">
+                                <div class="util-gauge-ring" id="util-weight-ring">
+                                    <svg viewBox="0 0 36 36">
+                                        <path
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="var(--border-color)" stroke-width="2.5" />
+                                        <path class="util-fill" id="util-weight-fill"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="var(--accent-primary)" stroke-width="2.5"
+                                            stroke-dasharray="0, 100" />
+                                    </svg>
+                                    <span class="util-pct" id="util-weight-pct">0%</span>
+                                </div>
+                                <span class="util-label">Weight</span>
+                            </div>
+                            <div class="util-gauge">
+                                <div class="util-gauge-ring" id="util-length-ring">
+                                    <svg viewBox="0 0 36 36">
+                                        <path
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="var(--border-color)" stroke-width="2.5" />
+                                        <path class="util-fill" id="util-length-fill"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="var(--accent-secondary)" stroke-width="2.5"
+                                            stroke-dasharray="0, 100" />
+                                    </svg>
+                                    <span class="util-pct" id="util-length-pct">0%</span>
+                                </div>
+                                <span class="util-label">Length</span>
+                            </div>
+                            <div class="util-gauge">
+                                <div class="util-gauge-ring" id="util-height-ring">
+                                    <svg viewBox="0 0 36 36">
+                                        <path
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="var(--border-color)" stroke-width="2.5" />
+                                        <path class="util-fill" id="util-height-fill"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            fill="none" stroke="var(--accent-success)" stroke-width="2.5"
+                                            stroke-dasharray="0, 100" />
+                                    </svg>
+                                    <span class="util-pct" id="util-height-pct">0%</span>
+                                </div>
+                                <span class="util-label">Height</span>
+                            </div>
+                        </div>
+                    </div>
                     <div class="result-grid" id="road-result-grid"></div>
                     <div class="compliance-flags" id="road-compliance-flags"></div>
                     <div class="operational-notes" id="road-operational-notes"></div>
@@ -399,7 +559,15 @@
                 <div class="card glass-card animate-in delay-2" id="sea-results" style="display:none;">
                     <div class="card-header">
                         <h3><i class="fas fa-ship"></i> Container Recommendation</h3>
-                        <span class="risk-badge" id="sea-risk-badge">-</span>
+                        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            <span class="risk-badge" id="sea-risk-badge">-</span>
+                            <button class="btn btn-ghost btn-sm" onclick="copyResults('sea')" title="Copy results">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <button class="btn btn-ghost btn-sm" onclick="saveAnalysis('sea')" title="Save analysis">
+                                <i class="fas fa-bookmark"></i> Save
+                            </button>
+                        </div>
                     </div>
                     <div class="card-body">
                         <div class="result-grid" id="sea-result-grid"></div>
@@ -679,42 +847,42 @@
                         <div class="stat-card">
                             <div class="stat-icon si-cyan"><i class="fas fa-cube"></i></div>
                             <div class="stat-info"><span class="stat-label">CBM (per unit)</span><span
-                                    class="stat-value" id="cbm-unit-val">â€”</span></div>
+                                    class="stat-value" id="cbm-unit-val">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-blue"><i class="fas fa-cubes"></i></div>
                             <div class="stat-info"><span class="stat-label">Total CBM</span><span class="stat-value"
-                                    id="cbm-total-val">â€”</span></div>
+                                    id="cbm-total-val">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-amber"><i class="fas fa-plane"></i></div>
                             <div class="stat-info"><span class="stat-label">Vol. Weight (Air)</span><span
-                                    class="stat-value" id="cbm-vol-air">â€”</span></div>
+                                    class="stat-value" id="cbm-vol-air">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-amber"><i class="fas fa-box"></i></div>
                             <div class="stat-info"><span class="stat-label">Vol. Weight (Courier)</span><span
-                                    class="stat-value" id="cbm-vol-courier">â€”</span></div>
+                                    class="stat-value" id="cbm-vol-courier">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-green"><i class="fas fa-compress-alt"></i></div>
                             <div class="stat-info"><span class="stat-label">Density (kg/CBM)</span><span
-                                    class="stat-value" id="cbm-density">â€”</span></div>
+                                    class="stat-value" id="cbm-density">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-red"><i class="fas fa-balance-scale"></i></div>
                             <div class="stat-info"><span class="stat-label">Chargeable (Air)</span><span
-                                    class="stat-value" id="cbm-chargeable-air">â€”</span></div>
+                                    class="stat-value" id="cbm-chargeable-air">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-red"><i class="fas fa-balance-scale-right"></i></div>
                             <div class="stat-info"><span class="stat-label">Chargeable (Courier)</span><span
-                                    class="stat-value" id="cbm-chargeable-courier">â€”</span></div>
+                                    class="stat-value" id="cbm-chargeable-courier">—</span></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon si-blue"><i class="fas fa-weight-hanging"></i></div>
                             <div class="stat-info"><span class="stat-label">Total Weight</span><span class="stat-value"
-                                    id="cbm-total-weight">â€”</span></div>
+                                    id="cbm-total-weight">—</span></div>
                         </div>
                     </div>
                     <div class="calc-alerts" id="calc-alerts"></div>
@@ -722,122 +890,33 @@
             </div>
         </section>
 
-        <!-- ====================== MODULE 5: VESSEL FINDER ====================== -->
+        <!-- ====================== MODULE 5: SHIPMENT SEARCH ====================== -->
         <section class="tab-panel" id="panel-vessel">
             <div class="panel-header">
                 <div class="panel-header-text">
-                    <h2><i class="fas fa-location-crosshairs"></i> Vessel Finder &amp; Tracker</h2>
-                    <p>Search and track vessel locations in real-time using MarineTraffic. Enter a vessel name, IMO, or
-                        MMSI to find it.</p>
+                    <h2><i class="fas fa-location-crosshairs"></i> Shipment Search &amp; Tracker</h2>
+                    <p>Search and track vessels, containers, and shipments in real-time using integrated maritime
+                        services.</p>
                 </div>
             </div>
 
-            <!-- Info Strip -->
-            <div class="dashboard-strip animate-in" style="grid-template-columns: repeat(3, 1fr);">
-                <div class="dash-card">
-                    <div class="dash-icon icon-blue"><i class="fas fa-satellite-dish"></i></div>
-                    <div class="dash-info">
-                        <span class="dash-label">Data Source</span>
-                        <span class="dash-value" style="font-size:0.85rem">MarineTraffic AIS</span>
-                    </div>
-                </div>
-                <div class="dash-card">
-                    <div class="dash-icon icon-green"><i class="fas fa-signal"></i></div>
-                    <div class="dash-info">
-                        <span class="dash-label">Coverage</span>
-                        <span class="dash-value" style="font-size:0.85rem">Global Real-Time</span>
-                    </div>
-                </div>
-                <div class="dash-card">
-                    <div class="dash-icon icon-cyan"><i class="fas fa-clock"></i></div>
-                    <div class="dash-info">
-                        <span class="dash-label">Last Search</span>
-                        <span class="dash-value" id="vessel-last-refresh" style="font-size:0.85rem">&mdash;</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel-grid two-col">
-                <!-- Search Card -->
-                <div class="card glass-card animate-in delay-1">
-                    <div class="card-header">
-                        <h3><i class="fas fa-search-location"></i> Vessel Search</h3>
-                        <span class="kbd">Ctrl+5</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="form-group">
-                            <label for="vessel-name-input">Vessel Name / IMO / MMSI</label>
-                            <div class="input-wrap">
-                                <i class="fas fa-ship input-icon"></i>
-                                <input type="text" id="vessel-name-input" placeholder="e.g. EVER GIVEN, 9811000"
-                                    autocomplete="off">
-                            </div>
-                        </div>
-                        <div class="btn-row">
-                            <button class="btn btn-primary" id="btn-vessel-search">
-                                <i class="fas fa-crosshairs"></i> Track Vessel
-                            </button>
-                            <button class="btn btn-ghost" id="btn-vessel-clear">
-                                <i class="fas fa-eraser"></i> Clear
-                            </button>
-                        </div>
-                        <div id="vessel-search-status"
-                            style="font-size:0.82rem;color:var(--text-secondary);margin-top:var(--space-sm);"></div>
-
-                        <!-- Quick Search -->
-                        <div
-                            style="margin-top:var(--space-lg);border-top:1px solid var(--border-color);padding-top:var(--space-md);">
-                            <label
-                                style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:var(--space-sm);display:block;">Quick
-                                Search</label>
-                            <div style="display:flex;flex-wrap:wrap;gap:6px;" id="vessel-quick-search">
-                                <button class="btn btn-outline btn-sm vessel-quick-btn" data-vessel="EVER GIVEN">Ever
-                                    Given</button>
-                                <button class="btn btn-outline btn-sm vessel-quick-btn" data-vessel="MSC OSCAR">MSC
-                                    Oscar</button>
-                                <button class="btn btn-outline btn-sm vessel-quick-btn"
-                                    data-vessel="MAERSK MC-KINNEY MOLLER">Maersk McKinney</button>
-                                <button class="btn btn-outline btn-sm vessel-quick-btn"
-                                    data-vessel="CMA CGM JACQUES SAADE">CMA CGM Jacques</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Search History -->
-                <div class="card glass-card animate-in delay-2">
-                    <div class="card-header">
-                        <h3><i class="fas fa-clock-rotate-left"></i> Search History</h3>
-                        <button class="btn btn-ghost btn-sm" id="btn-vessel-clear-history" style="padding:6px 10px;">
-                            <i class="fas fa-trash-can"></i> Clear
-                        </button>
-                    </div>
-                    <div class="card-body">
-                        <div class="history-list" id="vessel-history">
-                            <div class="empty-state" style="padding:var(--space-xl);">
-                                <i class="fas fa-ship"></i>
-                                <p>No vessel searches yet. Search for a vessel to see it here.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Live Map -->
-            <div class="card glass-card animate-in delay-3" style="margin-top:var(--space-lg);">
+            <!-- Shipment Search Card -->
+            <div class="card glass-card animate-in delay-1">
                 <div class="card-header">
                     <h3><i class="fas fa-search-location"></i> Shipment Search</h3>
-                    <div style="display:flex; gap:8px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <button class="btn btn-sm btn-primary" id="btn-vessel-map" onclick="switchShipmentView('map')">
                             <i class="fas fa-satellite"></i> VesselFinder
                         </button>
-                        <button class="btn btn-ghost" id="btn-vessel-marine" onclick="switchShipmentView('marine')">
+                        <button class="btn btn-ghost btn-sm" id="btn-vessel-marine"
+                            onclick="switchShipmentView('marine')">
                             <i class="fas fa-ship"></i> MarineTraffic
                         </button>
-                        <button class="btn btn-ghost" id="btn-vessel-dubai" onclick="switchShipmentView('dubai')">
+                        <button class="btn btn-ghost btn-sm" id="btn-vessel-dubai"
+                            onclick="switchShipmentView('dubai')">
                             <i class="fas fa-building-columns"></i> Dubai Trade
                         </button>
-                        <button class="btn btn-ghost" id="btn-vessel-container"
+                        <button class="btn btn-ghost btn-sm" id="btn-vessel-container"
                             onclick="switchShipmentView('container')">
                             <i class="fas fa-box-open"></i> Container
                         </button>
@@ -847,13 +926,12 @@
                     <!-- VIEW 1: LIVE MAP & SEARCH -->
                     <div id="view-vessel-map">
                         <!-- Custom Search Bar -->
-                        <div
-                            style="padding: 10px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); display: flex; gap: 10px; align-items: center;">
+                        <div class="shipment-search-bar">
+                            <i class="fas fa-search shipment-search-icon"></i>
                             <input type="text" id="vessel-search-input"
-                                placeholder="Enter Vessel Name (e.g., SEAWOLF)..."
-                                style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:4px; font-size:0.9rem; background:var(--bg-input); color:var(--text-primary);">
+                                placeholder="Search vessel by name, IMO, or MMSI..." autocomplete="off">
                             <button class="btn btn-sm btn-primary" onclick="searchExternalVessel()">
-                                <i class="fas fa-search"></i> Search
+                                <i class="fas fa-crosshairs"></i> Track
                             </button>
                         </div>
 
@@ -865,18 +943,15 @@
                     </div>
                     <!-- VIEW 2: MARINETRAFFIC -->
                     <div id="view-vessel-marine" style="display:none;">
-                        <!-- Custom MT Search -->
-                        <div
-                            style="padding:10px; background:var(--bg-secondary); border-bottom:1px solid var(--border-color); display:flex; gap:10px; align-items:center;">
+                        <div class="shipment-search-bar">
+                            <i class="fas fa-search shipment-search-icon"></i>
                             <input type="text" id="mt-search-launch"
                                 placeholder="Search MarineTraffic (Vessel, Port)..."
-                                onkeyup="if(event.key==='Enter') launchMarineTraffic()"
-                                style="flex:1; padding:8px 12px; border:1px solid var(--border-color); border-radius:4px; font-size:0.9rem; background:var(--bg-input); color:var(--text-primary);">
+                                onkeyup="if(event.key==='Enter') launchMarineTraffic()">
                             <button class="btn btn-sm btn-primary" onclick="launchMarineTraffic()">
                                 <i class="fas fa-search"></i> Search
                             </button>
                         </div>
-                        <!-- MT Frame -->
                         <div class="vessel-iframe-container" style="height:600px; position:relative; background:white;">
                             <iframe id="mt-iframe"
                                 src="https://www.marinetraffic.com/en/ais/embed/zoom:4/centery:25.0/centerx:-12.0/maptype:1/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:false/remember:false"
@@ -898,8 +973,6 @@
                             height="100%" frameborder="0" title="Dubai Trade Container Tracking"></iframe>
                     </div>
                 </div>
-            </div>
-            </div>
             </div>
         </section>
 
@@ -926,21 +999,80 @@
 
     </main>
 
+    <!-- Saved Analyses Modal -->
+    <div class="saved-modal-overlay" id="saved-modal-overlay" style="display:none;">
+        <div class="saved-modal">
+            <div class="saved-modal-header">
+                <h3><i class="fas fa-bookmark"></i> Saved Analyses</h3>
+                <button class="saved-modal-close" onclick="closeSavedAnalyses()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="saved-modal-body" id="saved-analyses-list">
+                <div class="empty-state" style="padding:var(--space-2xl);">
+                    <i class="fas fa-bookmark"
+                        style="font-size:2rem;color:var(--text-muted);margin-bottom:var(--space-md);"></i>
+                    <p>No saved analyses yet. Click "Save" on any result to bookmark it.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+        <button class="bnav-item active" data-tab="transport">
+            <i class="fas fa-route"></i>
+            <span>Transport</span>
+        </button>
+        <button class="bnav-item" data-tab="sea">
+            <i class="fas fa-ship"></i>
+            <span>Sea</span>
+        </button>
+        <button class="bnav-item" data-tab="rates">
+            <i class="fas fa-search-dollar"></i>
+            <span>Rates</span>
+        </button>
+        <button class="bnav-item" data-tab="calculator">
+            <i class="fas fa-calculator"></i>
+            <span>Calc</span>
+        </button>
+        <button class="bnav-item" data-tab="vessel">
+            <i class="fas fa-location-crosshairs"></i>
+            <span>Search</span>
+        </button>
+    </nav>
+
     <!-- Toast Container -->
     <div id="toast-container" class="toast-container"></div>
 
     <!-- Footer -->
     <footer class="app-footer">
         <div class="footer-inner">
-            <span>&copy; 2026 LSOP â€” Logistics Smart Operations Platform &middot; Built for <a
-                    href="#">Lamprell</a></span>
-            <span class="footer-version">v2.0.0</span>
+            <div class="footer-left">
+                <div class="footer-brand">
+                    <i class="fas fa-cubes"></i>
+                    <span>LSOP</span>
+                </div>
+                <span class="footer-copy">&copy; 2026 Logistics Smart Operations Platform &middot; Built for <a
+                        href="#">Lamprell</a></span>
+            </div>
+            <div class="footer-right">
+                <div class="footer-shortcuts">
+                    <span class="kbd">Ctrl+K</span> Command Palette
+                    <span class="footer-sep">&middot;</span>
+                    <span class="kbd">Ctrl+1-6</span> Switch Tabs
+                    <span class="footer-sep">&middot;</span>
+                    <span class="kbd">Enter</span> Run Analysis
+                </div>
+                <span class="footer-version">v4.0.0</span>
+                <span class="footer-sep">&middot;</span>
+                <span class="session-timer" id="session-timer" title="Session duration"><i class="fas fa-clock"></i>
+                    00:00</span>
+            </div>
         </div>
     </footer>
 
 
-    <script src="data.js?v=8.1"></script>
-    <script src="app.js?v=8.1"></script>
+    <script src="data.js?v=10.0"></script>
+    <script src="app.js?v=10.0"></script>
 </body>
 
 </html>

@@ -1,12 +1,10 @@
 /* ===================================================
-   LSOP v2.0 — Application Logic
-   Enhanced: Theme, History, Animated Counters,
-   Keyboard Shortcuts, Print, Fullscreen
+   LSOP v4.0 — Application Logic
+   Smart Operations Platform
    =================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 1400);
-
 
     initNavigation();
     initLocationDropdowns();
@@ -22,7 +20,15 @@ document.addEventListener('DOMContentLoaded', () => {
     initFullscreen();
     initLiveConverters();
     initKeyboardShortcuts();
+    initCommandPalette();
+    initThemeToggle();
+    initWelcomeHero();
+    initQuickPresets();
     loadHistory();
+    initSessionTimer();
+    initRateExpiryAlerts();
+    initSavedAnalyses();
+    initAnalysisCounter();
 });
 
 
@@ -33,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initNavigation() {
     const navTabs = document.querySelectorAll('.nav-tab');
     const mobileItems = document.querySelectorAll('.mobile-nav-item');
+    const bottomNavItems = document.querySelectorAll('.mobile-bottom-nav .bnav-item');
     const panels = document.querySelectorAll('.tab-panel');
     const mobileOverlay = document.getElementById('mobile-nav-overlay');
     const mobileDrawer = document.getElementById('mobile-nav-drawer');
@@ -42,6 +49,7 @@ function initNavigation() {
     function switchTab(tabId) {
         navTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
         mobileItems.forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+        bottomNavItems.forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
         panels.forEach(p => {
             p.classList.remove('active');
             if (p.id === `panel-${tabId}`) {
@@ -55,6 +63,10 @@ function initNavigation() {
         });
         closeMobileNav();
 
+        // Scroll to top of panel on mobile
+        if (window.innerWidth <= 900) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         // Lazy load main panels if needed (specifically for HS Code)
         if (tabId === 'hscode') {
@@ -69,6 +81,7 @@ function initNavigation() {
 
     navTabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
     mobileItems.forEach(item => item.addEventListener('click', () => switchTab(item.dataset.tab)));
+    bottomNavItems.forEach(item => item.addEventListener('click', () => switchTab(item.dataset.tab)));
 
     function openMobileNav() { mobileOverlay.classList.add('open'); mobileDrawer.classList.add('open'); }
     function closeMobileNav() { mobileOverlay.classList.remove('open'); mobileDrawer.classList.remove('open'); }
@@ -96,7 +109,14 @@ function initHeaderScroll() {
 // ========================================
 function initKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
-        // Don't trigger in input fields
+        // Ctrl+K for command palette — works even in input fields
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            toggleCommandPalette();
+            return;
+        }
+
+        // Don't trigger other shortcuts in input fields
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
 
         if (e.ctrlKey || e.metaKey) {
@@ -106,6 +126,7 @@ function initKeyboardShortcuts() {
                 case '3': e.preventDefault(); window._switchTab('rates'); break;
                 case '4': e.preventDefault(); window._switchTab('calculator'); break;
                 case '5': e.preventDefault(); window._switchTab('vessel'); break;
+                case '6': e.preventDefault(); window._switchTab('hscode'); break;
                 case 'e': e.preventDefault(); exportCurrentTab(); break;
                 case 'p': e.preventDefault(); window.print(); break;
             }
@@ -119,6 +140,97 @@ function initKeyboardShortcuts() {
             else if (active.id === 'panel-calculator') document.getElementById('btn-cbm-calc').click();
         }
     });
+}
+
+// ========================================
+//  COMMAND PALETTE
+// ========================================
+function initCommandPalette() {
+    const overlay = document.getElementById('command-palette-overlay');
+    const input = document.getElementById('command-input');
+    const results = document.getElementById('command-results');
+    const paletteBtn = document.getElementById('btn-command-palette');
+
+    if (paletteBtn) paletteBtn.addEventListener('click', toggleCommandPalette);
+    if (overlay) overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeCommandPalette();
+    });
+
+    const commands = [
+        { label: 'Transport Engine', icon: 'fa-route', action: () => window._switchTab('transport'), hint: 'Ctrl+1' },
+        { label: 'Sea Freight', icon: 'fa-ship', action: () => window._switchTab('sea'), hint: 'Ctrl+2' },
+        { label: 'Rate Finder', icon: 'fa-search-dollar', action: () => window._switchTab('rates'), hint: 'Ctrl+3' },
+        { label: 'Cargo Calculator', icon: 'fa-calculator', action: () => window._switchTab('calculator'), hint: 'Ctrl+4' },
+        { label: 'Shipment Search', icon: 'fa-search-location', action: () => window._switchTab('vessel'), hint: 'Ctrl+5' },
+        { label: 'HS Code Finder', icon: 'fa-barcode', action: () => window._switchTab('hscode'), hint: 'Ctrl+6' },
+        { label: 'Export to CSV', icon: 'fa-file-csv', action: () => { closeCommandPalette(); exportCurrentTab(); }, hint: 'Ctrl+E' },
+        { label: 'Print Report', icon: 'fa-print', action: () => { closeCommandPalette(); window.print(); }, hint: 'Ctrl+P' },
+        { label: 'Toggle Fullscreen', icon: 'fa-expand', action: () => { closeCommandPalette(); document.getElementById('btn-fullscreen').click(); } },
+        { label: 'Run Transport Analysis', icon: 'fa-bolt', action: () => { closeCommandPalette(); window._switchTab('transport'); setTimeout(() => document.getElementById('btn-transport-analyze').click(), 200); } },
+        { label: 'Run Sea Analysis', icon: 'fa-anchor', action: () => { closeCommandPalette(); window._switchTab('sea'); setTimeout(() => document.getElementById('btn-sea-analyze').click(), 200); } },
+        { label: 'Search Rates', icon: 'fa-search', action: () => { closeCommandPalette(); window._switchTab('rates'); setTimeout(() => document.getElementById('btn-rate-search').click(), 200); } },
+        { label: 'View Saved Analyses', icon: 'fa-bookmark', action: () => { closeCommandPalette(); openSavedAnalyses(); } },
+        { label: 'Toggle Dark Mode', icon: 'fa-moon', action: () => { closeCommandPalette(); document.getElementById('btn-theme').click(); } },
+        { label: 'Clear History', icon: 'fa-trash', action: () => { closeCommandPalette(); localStorage.removeItem('lsop-history'); loadHistory(); showToast('History cleared', 'info'); } },
+        { label: 'Copy Transport Results', icon: 'fa-copy', action: () => { closeCommandPalette(); copyResults('transport'); } },
+        { label: 'Copy Sea Freight Results', icon: 'fa-copy', action: () => { closeCommandPalette(); copyResults('sea'); } },
+    ];
+
+    function renderCommands(filter) {
+        const q = (filter || '').toLowerCase();
+        const filtered = q ? commands.filter(c => c.label.toLowerCase().includes(q)) : commands;
+        results.innerHTML = filtered.length
+            ? filtered.map((c, i) => `<div class="command-result-item${i === 0 ? ' active' : ''}" data-index="${i}"><i class="fas ${c.icon}"></i>${c.label}${c.hint ? '<span>' + c.hint + '</span>' : ''}</div>`).join('')
+            : '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.85rem;">No matching commands</div>';
+
+        results.querySelectorAll('.command-result-item').forEach((el, idx) => {
+            el.addEventListener('click', () => { filtered[idx].action(); closeCommandPalette(); });
+        });
+    }
+
+    if (input) {
+        input.addEventListener('input', () => renderCommands(input.value));
+        input.addEventListener('keydown', (e) => {
+            const items = results.querySelectorAll('.command-result-item');
+            const activeIdx = [...items].findIndex(el => el.classList.contains('active'));
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                items.forEach(el => el.classList.remove('active'));
+                const next = (activeIdx + 1) % items.length;
+                if (items[next]) items[next].classList.add('active');
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                items.forEach(el => el.classList.remove('active'));
+                const prev = activeIdx <= 0 ? items.length - 1 : activeIdx - 1;
+                if (items[prev]) items[prev].classList.add('active');
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const active = results.querySelector('.command-result-item.active');
+                if (active) active.click();
+            } else if (e.key === 'Escape') {
+                closeCommandPalette();
+            }
+        });
+    }
+
+    window._commandPaletteRender = renderCommands;
+}
+
+function toggleCommandPalette() {
+    const overlay = document.getElementById('command-palette-overlay');
+    if (overlay.classList.contains('visible')) {
+        closeCommandPalette();
+    } else {
+        overlay.classList.add('visible');
+        const input = document.getElementById('command-input');
+        input.value = '';
+        if (window._commandPaletteRender) window._commandPaletteRender('');
+        setTimeout(() => input.focus(), 50);
+    }
+}
+
+function closeCommandPalette() {
+    document.getElementById('command-palette-overlay').classList.remove('visible');
 }
 
 // ========================================
@@ -524,6 +636,23 @@ function performRoadAnalysis(length, width, height, totalWeight, cbm, density) {
     resultsEl.style.display = 'block';
     comparisonEl.style.display = 'block';
     resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Update utilization gauges
+    if (recommended) {
+        const utilSection = document.getElementById('transport-utilization');
+        utilSection.style.display = 'block';
+        const wPct = Math.min(100, Math.round((totalWeight / recommended.payload) * 100));
+        const lPct = Math.min(100, Math.round((length / recommended.deckLength) * 100));
+        const hPct = Math.min(100, Math.round((transportHeight / recommended.maxHeight) * 100));
+
+        setTimeout(() => {
+            updateGauge('util-weight-fill', 'util-weight-pct', wPct);
+            updateGauge('util-length-fill', 'util-length-pct', lPct);
+            updateGauge('util-height-fill', 'util-height-pct', hPct);
+        }, 200);
+    } else {
+        document.getElementById('transport-utilization').style.display = 'none';
+    }
 
     // Add to history
     const now = new Date();
@@ -1023,11 +1152,13 @@ function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
     const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-circle-exclamation', info: 'fa-circle-info' };
-    toast.innerHTML = `<span class="toast-icon"><i class="fas ${icons[type] || icons.info}"></i></span><span>${message}</span>`;
+    toast.innerHTML = `<span class="toast-icon"><i class="fas ${icons[type] || icons.info}"></i></span><span class="toast-msg">${message}</span><button class="toast-close" onclick="this.parentElement.classList.add('toast-exit');setTimeout(()=>this.parentElement.remove(),250)"><i class="fas fa-times"></i></button><div class="toast-progress"><div class="toast-progress-bar toast-progress-${type}"></div></div>`;
     container.appendChild(toast);
     setTimeout(() => {
-        toast.classList.add('toast-exit');
-        setTimeout(() => toast.remove(), 250);
+        if (toast.parentElement) {
+            toast.classList.add('toast-exit');
+            setTimeout(() => toast.remove(), 250);
+        }
     }, 3200);
 }
 
@@ -1157,3 +1288,405 @@ window.launchMarineTraffic = function () {
     window.open(url, '_blank');
     showToast('Opening MarineTraffic Search Page... Please type name there.', 'info');
 };
+
+// ========================================
+//  DARK MODE TOGGLE
+// ========================================
+function initThemeToggle() {
+    const btn = document.getElementById('btn-theme');
+    if (!btn) return;
+
+    // Restore saved theme
+    const savedTheme = localStorage.getItem('lsop-theme') || 'light';
+    if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        btn.querySelector('i').className = 'fas fa-sun';
+    }
+
+    btn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            btn.querySelector('i').className = 'fas fa-moon';
+            localStorage.setItem('lsop-theme', 'light');
+            showToast('Light mode activated', 'info');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            btn.querySelector('i').className = 'fas fa-sun';
+            localStorage.setItem('lsop-theme', 'dark');
+            showToast('Dark mode activated', 'info');
+        }
+    });
+}
+
+// ========================================
+//  WELCOME HERO BANNER
+// ========================================
+function initWelcomeHero() {
+    // Time-based greeting
+    const greetingEl = document.getElementById('hero-greeting');
+    if (greetingEl) {
+        const hour = new Date().getHours();
+        let greeting = 'Good Evening';
+        if (hour >= 5 && hour < 12) greeting = 'Good Morning';
+        else if (hour >= 12 && hour < 17) greeting = 'Good Afternoon';
+        greetingEl.textContent = greeting;
+    }
+
+    // Populate stats from data
+    const vehiclesEl = document.getElementById('hs-vehicles');
+    const containersEl = document.getElementById('hs-containers');
+    const ratesEl = document.getElementById('hs-rates');
+    const locationsEl = document.getElementById('hs-locations');
+
+    if (vehiclesEl && typeof VEHICLES !== 'undefined') vehiclesEl.textContent = VEHICLES.length;
+    if (containersEl && typeof CONTAINERS !== 'undefined') containersEl.textContent = CONTAINERS.length;
+    if (ratesEl && typeof RATE_CARDS !== 'undefined') ratesEl.textContent = RATE_CARDS.length;
+    if (locationsEl && typeof LOCATIONS !== 'undefined') locationsEl.textContent = LOCATIONS.length;
+}
+
+// ========================================
+//  QUICK CARGO PRESETS
+// ========================================
+function initQuickPresets() {
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const l = btn.dataset.l;
+            const w = btn.dataset.w;
+            const h = btn.dataset.h;
+            const wt = btn.dataset.wt;
+
+            document.getElementById('t-length').value = l;
+            document.getElementById('t-width').value = w;
+            document.getElementById('t-height').value = h;
+            document.getElementById('t-weight').value = wt;
+            document.getElementById('t-qty').value = '1';
+
+            updateTransportDashboard();
+            showToast(`Preset loaded: ${l}×${w}×${h}m @ ${Number(wt).toLocaleString()}kg`, 'success');
+
+            // Auto-analyze after a short delay for user feedback
+            setTimeout(() => analyzeTransport(), 400);
+        });
+    });
+}
+
+// ========================================
+//  SESSION TIMER
+// ========================================
+function initSessionTimer() {
+    const el = document.getElementById('session-timer');
+    if (!el) return;
+    const startTime = Date.now();
+
+    function updateTimer() {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const hours = Math.floor(elapsed / 3600);
+        const mins = Math.floor((elapsed % 3600) / 60);
+        const secs = elapsed % 60;
+
+        if (hours > 0) {
+            el.innerHTML = `<i class="fas fa-clock"></i> ${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        } else {
+            el.innerHTML = `<i class="fas fa-clock"></i> ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+    }
+
+    setInterval(updateTimer, 1000);
+    updateTimer();
+}
+
+// ========================================
+//  RATE EXPIRY ALERTS
+// ========================================
+function initRateExpiryAlerts() {
+    if (typeof RATE_CARDS === 'undefined') return;
+    const alertsEl = document.getElementById('hero-alerts');
+    if (!alertsEl) return;
+
+    const today = new Date();
+    const thirtyDays = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const sevenDays = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+    const expiringSoon = [];
+    const expired = [];
+
+    RATE_CARDS.forEach(rc => {
+        if (!rc.validTo) return;
+        const expiry = new Date(rc.validTo);
+        if (expiry < today) {
+            expired.push(rc);
+        } else if (expiry <= sevenDays) {
+            expiringSoon.push({ ...rc, urgency: 'critical' });
+        } else if (expiry <= thirtyDays) {
+            expiringSoon.push({ ...rc, urgency: 'warning' });
+        }
+    });
+
+    let html = '';
+    if (expired.length > 0) {
+        html += `<div class="hero-alert alert-danger"><i class="fas fa-exclamation-circle"></i> ${expired.length} rate card${expired.length > 1 ? 's' : ''} expired</div>`;
+    }
+    if (expiringSoon.length > 0) {
+        const critCount = expiringSoon.filter(r => r.urgency === 'critical').length;
+        if (critCount > 0) {
+            html += `<div class="hero-alert alert-danger"><i class="fas fa-clock"></i> ${critCount} rate${critCount > 1 ? 's' : ''} expiring within 7 days</div>`;
+        }
+        const warnCount = expiringSoon.filter(r => r.urgency === 'warning').length;
+        if (warnCount > 0) {
+            html += `<div class="hero-alert"><i class="fas fa-bell"></i> ${warnCount} rate${warnCount > 1 ? 's' : ''} expiring within 30 days</div>`;
+        }
+    }
+
+    alertsEl.innerHTML = html;
+}
+
+// ========================================
+//  UTILIZATION GAUGE HELPER
+// ========================================
+function updateGauge(fillId, pctId, pct) {
+    const fillEl = document.getElementById(fillId);
+    const pctEl = document.getElementById(pctId);
+    if (!fillEl || !pctEl) return;
+
+    const clampedPct = Math.min(100, Math.max(0, pct));
+    fillEl.setAttribute('stroke-dasharray', `${clampedPct}, 100`);
+
+    // Color by threshold: green < 70, amber 70-90, red > 90
+    let color = 'var(--accent-success)';
+    if (clampedPct >= 90) color = 'var(--accent-danger)';
+    else if (clampedPct >= 70) color = 'var(--accent-warning)';
+    fillEl.setAttribute('stroke', color);
+
+    pctEl.textContent = `${clampedPct}%`;
+}
+
+// ========================================
+//  COPY RESULTS TO CLIPBOARD
+// ========================================
+function copyResults(module) {
+    let text = '';
+    const now = new Date().toLocaleString();
+
+    if (module === 'transport') {
+        const grid = document.getElementById('road-result-grid');
+        const notes = document.getElementById('road-operational-notes');
+        const flags = document.getElementById('road-compliance-flags');
+
+        text = `🚛 LSOP — Road Transport Analysis\n`;
+        text += `📅 ${now}\n`;
+        text += `${'─'.repeat(40)}\n`;
+
+        if (grid) {
+            grid.querySelectorAll('.result-item').forEach(item => {
+                const label = item.querySelector('.result-label')?.textContent?.trim() || '';
+                const value = item.querySelector('.result-value')?.textContent?.trim() || '';
+                text += `${label}: ${value}\n`;
+            });
+        }
+
+        if (flags) {
+            const flagItems = flags.querySelectorAll('.compliance-flag');
+            if (flagItems.length > 0) {
+                text += `\n⚠ Compliance Flags:\n`;
+                flagItems.forEach(f => text += `  • ${f.textContent.trim()}\n`);
+            }
+        }
+
+        if (notes && notes.textContent.trim()) {
+            text += `\n📝 Notes:\n${notes.textContent.trim()}\n`;
+        }
+
+    } else if (module === 'sea') {
+        const grid = document.getElementById('sea-result-grid');
+        const flags = document.getElementById('sea-compliance-flags');
+
+        text = `🚢 LSOP — Sea Freight Analysis\n`;
+        text += `📅 ${now}\n`;
+        text += `${'─'.repeat(40)}\n`;
+
+        if (grid) {
+            grid.querySelectorAll('.result-item').forEach(item => {
+                const label = item.querySelector('.result-label')?.textContent?.trim() || '';
+                const value = item.querySelector('.result-value')?.textContent?.trim() || '';
+                text += `${label}: ${value}\n`;
+            });
+        }
+
+        if (flags) {
+            const flagItems = flags.querySelectorAll('.compliance-flag');
+            if (flagItems.length > 0) {
+                text += `\n⚠ Flags:\n`;
+                flagItems.forEach(f => text += `  • ${f.textContent.trim()}\n`);
+            }
+        }
+    }
+
+    text += `\n${'─'.repeat(40)}\nGenerated by LSOP v4.0`;
+
+    navigator.clipboard.writeText(text).then(() => {
+        showCopyFeedback();
+        showToast('Results copied to clipboard!', 'success');
+    }).catch(() => {
+        showToast('Failed to copy — try selecting text manually', 'error');
+    });
+}
+
+function showCopyFeedback() {
+    const el = document.createElement('div');
+    el.className = 'copy-feedback';
+    el.innerHTML = '<i class="fas fa-check-circle"></i> Copied!';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1600);
+}
+
+// ========================================
+//  SAVE/BOOKMARK ANALYSIS
+// ========================================
+const SAVED_KEY = 'lsop-saved-analyses';
+
+function getSavedAnalyses() {
+    try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; }
+}
+
+function saveAnalysis(module) {
+    const now = new Date();
+    const entry = {
+        id: Date.now(),
+        module,
+        timestamp: now.toISOString(),
+        timeLabel: now.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        title: '',
+        summary: ''
+    };
+
+    if (module === 'transport') {
+        const grid = document.getElementById('road-result-grid');
+        const items = grid ? grid.querySelectorAll('.result-item') : [];
+        const vehicle = items[0]?.querySelector('.result-value')?.textContent?.trim() || 'Unknown';
+        const risk = document.getElementById('road-risk-badge')?.textContent || '';
+
+        entry.title = `Road: ${vehicle}`;
+        entry.summary = `${risk}`;
+
+        items.forEach(item => {
+            const label = item.querySelector('.result-label')?.textContent?.trim() || '';
+            const value = item.querySelector('.result-value')?.textContent?.trim() || '';
+            entry.summary += ` | ${label}: ${value}`;
+        });
+
+    } else if (module === 'sea') {
+        const grid = document.getElementById('sea-result-grid');
+        const items = grid ? grid.querySelectorAll('.result-item') : [];
+        const container = items[0]?.querySelector('.result-value')?.textContent?.trim() || 'Unknown';
+
+        entry.title = `Sea: ${container}`;
+        entry.summary = '';
+
+        items.forEach(item => {
+            const label = item.querySelector('.result-label')?.textContent?.trim() || '';
+            const value = item.querySelector('.result-value')?.textContent?.trim() || '';
+            entry.summary += `${label}: ${value} | `;
+        });
+        entry.summary = entry.summary.replace(/ \| $/, '');
+    }
+
+    const saved = getSavedAnalyses();
+    saved.unshift(entry);
+    if (saved.length > 50) saved.pop();
+    localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+
+    showToast('Analysis saved! View from Saved panel.', 'success');
+    initAnalysisCounter();
+}
+
+function initSavedAnalyses() {
+    // Pre-render if modal already open
+    renderSavedAnalyses();
+}
+
+function openSavedAnalyses() {
+    renderSavedAnalyses();
+    document.getElementById('saved-modal-overlay').style.display = 'flex';
+}
+
+function closeSavedAnalyses() {
+    document.getElementById('saved-modal-overlay').style.display = 'none';
+}
+
+function renderSavedAnalyses() {
+    const container = document.getElementById('saved-analyses-list');
+    if (!container) return;
+
+    const saved = getSavedAnalyses();
+
+    if (saved.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state" style="padding:var(--space-2xl);">
+                <i class="fas fa-bookmark" style="font-size:2rem;color:var(--text-muted);margin-bottom:var(--space-md);display:block;"></i>
+                <p>No saved analyses yet. Click "Save" on any result to bookmark it.</p>
+            </div>`;
+        return;
+    }
+
+    container.innerHTML = saved.map((item, idx) => {
+        const icon = item.module === 'transport' ? 'fa-truck' : 'fa-ship';
+        return `
+            <div class="saved-item">
+                <div class="saved-item-icon"><i class="fas ${icon}"></i></div>
+                <div class="saved-item-content">
+                    <div class="saved-item-title">${item.title}</div>
+                    <div class="saved-item-meta">${item.timeLabel}</div>
+                    <div class="saved-item-summary">${item.summary}</div>
+                </div>
+                <div class="saved-item-actions">
+                    <button onclick="copySavedItem(${idx})" title="Copy"><i class="fas fa-copy"></i></button>
+                    <button class="delete-btn" onclick="deleteSavedItem(${idx})" title="Delete"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function deleteSavedItem(idx) {
+    const saved = getSavedAnalyses();
+    saved.splice(idx, 1);
+    localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+    renderSavedAnalyses();
+    initAnalysisCounter();
+    showToast('Analysis removed', 'info');
+}
+
+function copySavedItem(idx) {
+    const saved = getSavedAnalyses();
+    const item = saved[idx];
+    if (!item) return;
+
+    const text = `📋 LSOP Saved Analysis\n${item.title}\n${item.timeLabel}\n${'─'.repeat(30)}\n${item.summary}\n${'─'.repeat(30)}\nGenerated by LSOP v4.0`;
+
+    navigator.clipboard.writeText(text).then(() => {
+        showCopyFeedback();
+        showToast('Saved analysis copied!', 'success');
+    });
+}
+
+// ========================================
+//  ANALYSIS COUNTER
+// ========================================
+const ANALYSIS_COUNT_KEY = 'lsop-analysis-count';
+
+function initAnalysisCounter() {
+    const el = document.getElementById('hs-analyses');
+    if (!el) return;
+
+    const history = getHistory();
+    const saved = getSavedAnalyses();
+    const totalCount = history.length + saved.length;
+    el.textContent = totalCount;
+}
+
+function incrementAnalysisCount() {
+    let count = parseInt(localStorage.getItem(ANALYSIS_COUNT_KEY) || '0');
+    count++;
+    localStorage.setItem(ANALYSIS_COUNT_KEY, String(count));
+    initAnalysisCounter();
+}
