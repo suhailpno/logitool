@@ -13,7 +13,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=11.0">
+    <link rel="stylesheet" href="styles.css?v=10.5">
 </head>
 
 <body>
@@ -28,44 +28,49 @@
             <div class="loader-bar">
                 <div class="loader-bar-fill"></div>
             </div>
-            <p class="loader-text">Powering logistics intelligence...</p>
+            <div class="safety-stripes" style="max-width:240px; margin: 0 auto; opacity: 0.3;"></div>
+            <p class="loader-text">Initializing Operational Systems...</p>
         </div>
     </div>
 
     <!-- ===== HEADER ===== -->
     <header id="app-header" class="app-header">
         <div class="header-inner">
-            <div class="logo-section">
+            <a href="#" class="logo-link">
                 <div class="logo-icon"><i class="fas fa-cubes"></i></div>
                 <div class="logo-text">
                     <h1>LSOP</h1>
-                    <span class="logo-subtitle">Smart Operations Platform</span>
+                    <small class="logo-subtitle">Smart Operations Platform</small>
                 </div>
-            </div>
+            </a>
 
             <nav class="main-nav" id="main-nav">
                 <button class="nav-tab active" data-tab="transport" id="nav-transport">
-                    <i class="fas fa-route"></i><span>Transport Engine</span>
+                    <i class="fas fa-route"></i><span>Transport</span>
                     <span class="tab-badge" id="badge-transport"></span>
                 </button>
                 <button class="nav-tab" data-tab="sea" id="nav-sea">
                     <i class="fas fa-ship"></i><span>Sea Freight</span>
                     <span class="tab-badge" id="badge-sea"></span>
                 </button>
+                <button class="nav-tab" data-tab="simulator" id="nav-simulator">
+                    <i class="fas fa-cube"></i><span>Load Simulator</span>
+                    <span class="tab-badge" id="badge-simulator"></span>
+                </button>
                 <button class="nav-tab" data-tab="rates" id="nav-rates">
                     <i class="fas fa-search-dollar"></i><span>Rate Finder</span>
                     <span class="tab-badge" id="badge-rates"></span>
                 </button>
                 <button class="nav-tab" data-tab="calculator" id="nav-calculator">
-                    <i class="fas fa-calculator"></i><span>Cargo Calculator</span>
+                    <i class="fas fa-calculator"></i><span>Calculator</span>
                     <span class="tab-badge" id="badge-calculator"></span>
                 </button>
                 <button class="nav-tab" data-tab="vessel" id="nav-vessel">
-                    <i class="fas fa-search-location"></i><span>Shipment Search</span>
+                    <i class="fas fa-search-location"></i><span>Tracking</span>
                     <span class="tab-badge" id="badge-vessel"></span>
                 </button>
                 <button class="nav-tab" data-tab="hscode" id="nav-hscode">
-                    <i class="fas fa-barcode"></i><span>HS Code Finder</span>
+                    <i class="fas fa-barcode"></i><span>HS Codes</span>
                     <span class="tab-badge" id="badge-hscode"></span>
                 </button>
             </nav>
@@ -107,6 +112,7 @@
         <button class="mobile-nav-item" data-tab="vessel"><i class="fas fa-location-crosshairs"></i> Shipment
             Search</button>
         <button class="mobile-nav-item" data-tab="hscode"><i class="fas fa-barcode"></i> HS Code Finder</button>
+        <button class="mobile-nav-item" data-tab="simulator"><i class="fas fa-cube"></i> Load Simulator</button>
     </div>
 
     <!-- Command Palette Modal -->
@@ -177,12 +183,17 @@
                 <button class="hero-qa-btn" onclick="window._switchTab('calculator')">
                     <i class="fas fa-calculator"></i> Calculator
                 </button>
+                <button class="hero-qa-btn" onclick="window._switchTab('simulator')">
+                    <i class="fas fa-cube"></i> Load Simulator
+                </button>
                 <button class="hero-qa-btn" onclick="openSavedAnalyses()">
                     <i class="fas fa-bookmark"></i> Saved
                 </button>
                 <button class="hero-qa-btn" onclick="toggleCommandPalette()">
                     <i class="fas fa-terminal"></i> Commands <span class="kbd" style="margin-left:4px">Ctrl+K</span>
                 </button>
+            </div>
+            <div class="safety-stripes" style="position:absolute; bottom:0; left:0; right:0; height:4px; opacity:0.6;">
             </div>
         </div>
 
@@ -196,23 +207,31 @@
                 </div>
                 <div class="panel-header-actions">
                     <div class="quick-presets">
-                        <span class="preset-label"><i class="fas fa-magic"></i> Quick Presets:</span>
-                        <button class="preset-btn" data-l="3" data-w="1.5" data-h="1.5" data-wt="2000"
-                            title="Small pipe or steel section">
-                            <i class="fas fa-pipe-section"></i> Small Cargo
-                        </button>
-                        <button class="preset-btn" data-l="6" data-w="2.4" data-h="2.5" data-wt="8000"
-                            title="Standard 6m container-sized cargo">
-                            <i class="fas fa-box"></i> Standard
-                        </button>
-                        <button class="preset-btn" data-l="12" data-w="3.0" data-h="3.5" data-wt="25000"
-                            title="Heavy oversized equipment">
-                            <i class="fas fa-industry"></i> Heavy OOG
-                        </button>
-                        <button class="preset-btn" data-l="15" data-w="4.5" data-h="4.0" data-wt="50000"
-                            title="Super heavy - requires special transport">
-                            <i class="fas fa-truck-monster"></i> Super Heavy
-                        </button>
+                        <span class="preset-label"><i class="fas fa-magic"></i> Vehicle Presets:</span>
+                        <div class="preset-group" title="Light-Medium Trucks">
+                            <button class="preset-btn" data-l="2.5" data-w="1.6" data-h="0.5" data-wt="800"
+                                title="Fits 1T Pickup">1T Pickup</button>
+                            <button class="preset-btn" data-l="4.0" data-w="2.0" data-h="1.2" data-wt="2500"
+                                title="Fits 3T Truck">3T Truck</button>
+                            <button class="preset-btn" data-l="5.5" data-w="2.2" data-h="1.5" data-wt="6500"
+                                title="Fits 7T Truck">7T Truck</button>
+                            <button class="preset-btn" data-l="7.0" data-w="2.3" data-h="1.8" data-wt="9000"
+                                title="Fits 10T Truck">10T Truck</button>
+                        </div>
+                        <div class="preset-group" title="Heavy Trailers">
+                            <button class="preset-btn" data-l="11.5" data-w="2.35" data-h="1.4" data-wt="24000"
+                                title="Fits 40ft Side Grill">40ft Grill</button>
+                            <button class="preset-btn" data-l="11.6" data-w="2.4" data-h="1.2" data-wt="25000"
+                                title="Fits 40ft Flatbed">40ft Flat</button>
+                            <button class="preset-btn" data-l="13.2" data-w="2.4" data-h="1.2" data-wt="28000"
+                                title="Fits 45ft Flatbed">45ft Flat</button>
+                        </div>
+                        <div class="preset-group" title="OOG & Special">
+                            <button class="preset-btn" data-l="18.0" data-w="3.0" data-h="1.5" data-wt="35000"
+                                title="Long Cargo (80ft Extendable)">Long OOG</button>
+                            <button class="preset-btn" data-l="10.0" data-w="3.2" data-h="3.4" data-wt="45000"
+                                title="Tall/Heavy (Low Bed)">Heavy OOG</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -360,11 +379,15 @@
             </div>
 
             <!-- Road Results -->
-            <div class="card glass-card animate-in" id="transport-results" style="display:none;">
+            <div class="card glass-card blueprint-bg animate-in" id="transport-results" style="display:none;">
                 <div class="card-header">
                     <h3><i class="fas fa-truck-front"></i> Road Transport Recommendation</h3>
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                         <span class="risk-badge" id="road-risk-badge">-</span>
+                        <button class="btn btn-primary btn-sm" id="btn-transport-visualize"
+                            title="Visualize this load in 3D Simulator">
+                            <i class="fas fa-cube"></i> Visualize
+                        </button>
                         <button class="btn btn-ghost btn-sm" onclick="copyResults('transport')"
                             title="Copy results to clipboard">
                             <i class="fas fa-copy"></i> Copy
@@ -466,6 +489,27 @@
                     <p>Determine the best container type, detect OOG conditions, and flag special handling requirements.
                     </p>
                 </div>
+                <div class="panel-header-actions">
+                    <div class="quick-presets">
+                        <span class="preset-label"><i class="fas fa-box-open"></i> Container Presets:</span>
+                        <div class="preset-group">
+                            <button class="preset-btn s-preset" data-l="5.8" data-w="2.3" data-h="2.3"
+                                data-wt="18000">20GP</button>
+                            <button class="preset-btn s-preset" data-l="12.0" data-w="2.3" data-h="2.3"
+                                data-wt="24000">40GP</button>
+                            <button class="preset-btn s-preset" data-l="12.0" data-w="2.3" data-h="2.6"
+                                data-wt="24500">40HC</button>
+                            <button class="preset-btn s-preset" data-l="13.5" data-w="2.3" data-h="2.6"
+                                data-wt="25000">45HC</button>
+                        </div>
+                        <div class="preset-group">
+                            <button class="preset-btn s-preset" data-l="11.8" data-w="2.4" data-h="2.2"
+                                data-wt="38000">Flat Rack</button>
+                            <button class="preset-btn s-preset" data-l="12.0" data-w="2.3" data-h="2.5"
+                                data-wt="25000">Open Top</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Sea Dashboard -->
@@ -556,7 +600,7 @@
                 </div>
 
                 <!-- Sea Result Summary -->
-                <div class="card glass-card animate-in delay-2" id="sea-results" style="display:none;">
+                <div class="card glass-card blueprint-bg animate-in delay-2" id="sea-results" style="display:none;">
                     <div class="card-header">
                         <h3><i class="fas fa-ship"></i> Container Recommendation</h3>
                         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -908,10 +952,6 @@
                         <button class="btn btn-sm btn-primary" id="btn-vessel-map" onclick="switchShipmentView('map')">
                             <i class="fas fa-satellite"></i> VesselFinder
                         </button>
-                        <button class="btn btn-ghost btn-sm" id="btn-vessel-marine"
-                            onclick="switchShipmentView('marine')">
-                            <i class="fas fa-ship"></i> MarineTraffic
-                        </button>
                         <button class="btn btn-ghost btn-sm" id="btn-vessel-dubai"
                             onclick="switchShipmentView('dubai')">
                             <i class="fas fa-building-columns"></i> Dubai Trade
@@ -925,7 +965,6 @@
                 <div class="card-body" style="padding:0;">
                     <!-- VIEW 1: LIVE MAP & SEARCH -->
                     <div id="view-vessel-map">
-                        <!-- Custom Search Bar -->
                         <div class="shipment-search-bar">
                             <i class="fas fa-search shipment-search-icon"></i>
                             <input type="text" id="vessel-search-input"
@@ -934,43 +973,27 @@
                                 <i class="fas fa-crosshairs"></i> Track
                             </button>
                         </div>
-
                         <div class="vessel-iframe-container" id="vessel-map-container">
                             <iframe id="vessel-iframe"
                                 src="https://www.vesselfinder.com/aismap?zoom=9&lat=25.26&lon=55.00&names=true"
                                 width="100%" height="550" frameborder="0" title="Live AIS Map" loading="lazy"></iframe>
                         </div>
                     </div>
-                    <!-- VIEW 2: MARINETRAFFIC -->
-                    <div id="view-vessel-marine" style="display:none;">
-                        <div class="shipment-search-bar">
-                            <i class="fas fa-search shipment-search-icon"></i>
-                            <input type="text" id="mt-search-launch"
-                                placeholder="Search MarineTraffic (Vessel, Port)..."
-                                onkeyup="if(event.key==='Enter') launchMarineTraffic()">
-                            <button class="btn btn-sm btn-primary" onclick="launchMarineTraffic()">
-                                <i class="fas fa-search"></i> Search
-                            </button>
-                        </div>
-                        <div class="vessel-iframe-container" style="height:600px; position:relative; background:white;">
-                            <iframe id="mt-iframe"
-                                src="https://www.marinetraffic.com/en/ais/embed/zoom:4/centery:25.0/centerx:-12.0/maptype:1/shownames:true/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:false/remember:false"
-                                width="100%" height="100%" frameborder="0" title="MarineTraffic Map"></iframe>
-                        </div>
-                    </div>
-                </div>
-                <div id="view-vessel-dubai" style="display:none;">
-                    <div class="vessel-iframe-container" style="position:relative; height:800px;">
-                        <iframe id="dubai-iframe" src="https://www.dubaitrade.ae/en/vi-enquiry" width="100%"
-                            height="100%" frameborder="0" title="Dubai Trade Portal"></iframe>
-                    </div>
-                </div>
 
-                <!-- VIEW 4: CONTAINER SEARCH -->
-                <div id="view-vessel-container" style="display:none;">
-                    <div class="vessel-iframe-container" style="position:relative; height:800px;">
-                        <iframe id="container-iframe" src="https://www.dubaitrade.ae/en/enquiry" width="100%"
-                            height="100%" frameborder="0" title="Dubai Trade Container Tracking"></iframe>
+                    <!-- VIEW 3: DUBAI TRADE -->
+                    <div id="view-vessel-dubai" style="display:none;">
+                        <div class="vessel-iframe-container" style="position:relative; height:800px;">
+                            <iframe id="dubai-iframe" src="https://www.dubaitrade.ae/en/vi-enquiry" width="100%"
+                                height="100%" frameborder="0" title="Dubai Trade Portal"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 4: CONTAINER SEARCH -->
+                    <div id="view-vessel-container" style="display:none;">
+                        <div class="vessel-iframe-container" style="position:relative; height:800px;">
+                            <iframe id="container-iframe" src="https://www.dubaitrade.ae/en/enquiry" width="100%"
+                                height="100%" frameborder="0" title="Dubai Trade Container Tracking"></iframe>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -986,10 +1009,114 @@
             </div>
 
             <div class="card glass-card animate-in delay-1">
-                <div class="card-body" style="padding:0;">
+                <div class="card-header"
+                    style="justify-content: flex-end; padding: 12px 20px; border-bottom: 1px solid var(--border-color);">
+                    <a href="https://almunasiq.dubaicustoms.gov.ae/landing" target="_blank"
+                        class="btn btn-primary btn-sm">
+                        <i class="fas fa-external-link-alt"></i> Open Official Portal
+                    </a>
+                </div>
+                <div class="card-body" style="padding:0; position:relative;">
+                    <div class="iframe-overlay-hint" id="hscode-hint"
+                        style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--bg-card); z-index:1; padding:2rem; text-align:center;">
+                        <i class="fas fa-shield-halved"
+                            style="font-size:3rem; color:var(--text-muted); margin-bottom:1rem;"></i>
+                        <h3>Portal Security Check</h3>
+                        <p style="max-width:400px; color:var(--text-muted);">The Dubai Customs portal may restrict
+                            direct embedding in some regions. If the portal does not load below, please use the button
+                            above to launch it in a new window.</p>
+                        <button class="btn btn-outline btn-sm" onclick="this.parentElement.style.display='none'"
+                            style="margin-top:1rem;">I understand, show below</button>
+                    </div>
                     <div class="vessel-iframe-container" style="height:800px; position:relative;">
-                        <iframe id="hscode-iframe" src="https://almunasiq.dubaicustoms.gov.ae/landing" width="100%"
+                        <iframe id="hscode-iframe" data-src="https://almunasiq.dubaicustoms.gov.ae/landing" width="100%"
                             height="100%" frameborder="0" title="HS Code Finder"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ====================== MODULE 7: LOAD SIMULATOR ====================== -->
+        <section class="tab-panel" id="panel-simulator">
+            <div class="panel-header">
+                <div class="panel-header-text">
+                    <h2><i class="fas fa-cubes"></i> 3D Load Simulator</h2>
+                    <p>Visualize cargo placement on various vehicle types to verify clearance and safe positioning.</p>
+                </div>
+            </div>
+
+            <div class="simulator-layout">
+                <!-- Sidebar Controls -->
+                <div class="card glass-card animate-in delay-1">
+                    <div class="card-header">
+                        <h3><i class="fas fa-edit"></i> Simulator Controls</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group" style="margin-bottom:var(--space-md);">
+                            <label class="form-label">Target Vehicle</label>
+                            <div style="display:flex; gap:8px;">
+                                <div class="input-wrap" style="flex:1;">
+                                    <i class="fas fa-truck-fast input-icon"></i>
+                                    <select id="sim-vehicle-select"></select>
+                                </div>
+                                <button class="btn btn-ghost" id="btn-sim-auto" title="Auto-Select Best Vehicle">
+                                    <i class="fas fa-wand-magic-sparkles"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:var(--space-md);">
+                            <div class="form-group">
+                                <label class="form-label">Cargo Length (m)</label>
+                                <div class="input-wrap">
+                                    <input type="number" id="sim-l" value="6.0" step="0.1">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Cargo Width (m)</label>
+                                <div class="input-wrap">
+                                    <input type="number" id="sim-w" value="2.4" step="0.1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-2" style="margin-bottom:var(--space-md);">
+                            <div class="form-group">
+                                <label class="form-label">Cargo Height (m)</label>
+                                <div class="input-wrap">
+                                    <input type="number" id="sim-h" value="2.5" step="0.1">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Cargo Weight (kg)</label>
+                                <div class="input-wrap">
+                                    <input type="number" id="sim-wt" value="12000" step="100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100" id="btn-run-sim" style="margin-top:var(--space-md);">
+                            <i class="fas fa-play"></i> Generate Loadout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualization Area -->
+                <div class="simulator-viz-container animate-in delay-2">
+                    <canvas id="load-canvas"></canvas>
+
+                    <div class="sim-badge" id="sim-stats-badge">
+                        <span class="sim-badge-label">Active Loadout</span>
+                        <div class="sim-badge-value" id="sim-vehicle-name">Select a vehicle</div>
+                        <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px;" id="sim-load-summary">
+                            Enter dimensions to begin simulation
+                        </div>
+                    </div>
+
+                    <div class="sim-overlay-controls">
+                        <button class="icon-btn" id="btn-rotate-sim" title="Rotate Camera">
+                            <i class="fas fa-sync"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1038,6 +1165,10 @@
             <i class="fas fa-location-crosshairs"></i>
             <span>Search</span>
         </button>
+        <button class="bnav-item" data-tab="simulator">
+            <i class="fas fa-cube"></i>
+            <span>Sim</span>
+        </button>
     </nav>
 
     <!-- Toast Container -->
@@ -1052,13 +1183,13 @@
                     <span>LSOP</span>
                 </div>
                 <span class="footer-copy">&copy; 2026 Logistics Smart Operations Platform &middot; Built for <a
-                        href="#">Lamprell</a></span>
+                        href="#">LSOP</a></span>
             </div>
             <div class="footer-right">
                 <div class="footer-shortcuts">
                     <span class="kbd">Ctrl+K</span> Command Palette
                     <span class="footer-sep">&middot;</span>
-                    <span class="kbd">Ctrl+1-6</span> Switch Tabs
+                    <span class="kbd">Ctrl+1-7</span> Switch Tabs
                     <span class="footer-sep">&middot;</span>
                     <span class="kbd">Enter</span> Run Analysis
                 </div>

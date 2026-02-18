@@ -29,9 +29,55 @@ document.addEventListener('DOMContentLoaded', () => {
     initRateExpiryAlerts();
     initSavedAnalyses();
     initAnalysisCounter();
+    initLoadSimulator();
 });
 
 
+
+// ========================================
+//  UI HELPERS & ERGONOMICS
+// ========================================
+function hapticPulse(type = 'soft') {
+    if (!navigator.vibrate) return;
+    const patterns = {
+        soft: [10],
+        medium: [18],
+        drill: [10, 40, 10]
+    };
+    navigator.vibrate(patterns[type] || patterns.soft);
+}
+
+// Global button haptic listener
+document.addEventListener('click', (e) => {
+    if (e.target.closest('.btn, .nav-tab, .mobile-nav-item, .bnav-item, .preset-btn')) {
+        hapticPulse('soft');
+    }
+});
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container') || createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+
+    const icon = type === 'success' ? 'fa-check-circle' :
+        type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+    toast.innerHTML = `<i class="fas ${icon}"></i> <span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('fade-out');
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toast-container';
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+    return container;
+}
 
 // ========================================
 //  NAVIGATION
@@ -68,12 +114,22 @@ function initNavigation() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Lazy load main panels if needed (specifically for HS Code)
+        // Lazy load main panels if needed
         if (tabId === 'hscode') {
             const hscodePanel = document.getElementById('panel-hscode');
             const iframe = hscodePanel.querySelector('iframe');
             if (iframe && iframe.dataset.src && !iframe.getAttribute('src')) {
                 iframe.src = iframe.dataset.src;
+            }
+        }
+
+        // Special handling for Simulator
+        if (tabId === 'simulator') {
+            const canvas = document.getElementById('load-canvas');
+            if (canvas && canvas._forceRender) {
+                canvas._forceRender();
+            } else if (typeof initLoadSimulator !== 'undefined') {
+                initLoadSimulator(); // Re-init if needed
             }
         }
     }
@@ -92,14 +148,13 @@ function initNavigation() {
 
 function initHeaderScroll() {
     const header = document.getElementById('app-header');
-    let ticking = false;
+    if (!header) return;
+
     window.addEventListener('scroll', () => {
-        if (!ticking) {
-            window.requestAnimationFrame(() => {
-                header.classList.toggle('scrolled', window.scrollY > 16);
-                ticking = false;
-            });
-            ticking = true;
+        if (window.scrollY > 16) {
+            header.classList.add('scrolled');
+        } else {
+            header.classList.remove('scrolled');
         }
     });
 }
@@ -127,6 +182,7 @@ function initKeyboardShortcuts() {
                 case '4': e.preventDefault(); window._switchTab('calculator'); break;
                 case '5': e.preventDefault(); window._switchTab('vessel'); break;
                 case '6': e.preventDefault(); window._switchTab('hscode'); break;
+                case '7': e.preventDefault(); window._switchTab('simulator'); break;
                 case 'e': e.preventDefault(); exportCurrentTab(); break;
                 case 'p': e.preventDefault(); window.print(); break;
             }
@@ -163,6 +219,7 @@ function initCommandPalette() {
         { label: 'Cargo Calculator', icon: 'fa-calculator', action: () => window._switchTab('calculator'), hint: 'Ctrl+4' },
         { label: 'Shipment Search', icon: 'fa-search-location', action: () => window._switchTab('vessel'), hint: 'Ctrl+5' },
         { label: 'HS Code Finder', icon: 'fa-barcode', action: () => window._switchTab('hscode'), hint: 'Ctrl+6' },
+        { label: 'Load Simulator', icon: 'fa-cube', action: () => window._switchTab('simulator'), hint: 'Ctrl+7' },
         { label: 'Export to CSV', icon: 'fa-file-csv', action: () => { closeCommandPalette(); exportCurrentTab(); }, hint: 'Ctrl+E' },
         { label: 'Print Report', icon: 'fa-print', action: () => { closeCommandPalette(); window.print(); }, hint: 'Ctrl+P' },
         { label: 'Toggle Fullscreen', icon: 'fa-expand', action: () => { closeCommandPalette(); document.getElementById('btn-fullscreen').click(); } },
@@ -379,6 +436,36 @@ function initTransportEngine() {
     document.getElementById('btn-transport-clear').addEventListener('click', clearTransport);
     document.getElementById('btn-transport-to-rates').addEventListener('click', sendTransportToRates);
 
+    const vizBtn = document.getElementById('btn-transport-visualize');
+    if (vizBtn) {
+        vizBtn.addEventListener('click', () => {
+            const l = document.getElementById('t-length').value;
+            const w = document.getElementById('t-width').value;
+            const h = document.getElementById('t-height').value;
+            const wt = document.getElementById('t-weight').value;
+
+            if (!l || !w || !h || !wt) {
+                showToast('Please run an analysis first.', 'info');
+                return;
+            }
+
+            // Populate simulator
+            document.getElementById('sim-l').value = l;
+            document.getElementById('sim-w').value = w;
+            document.getElementById('sim-h').value = h;
+            document.getElementById('sim-wt').value = wt;
+
+            if (window._lastRecommendedIdx !== undefined) {
+                document.getElementById('sim-vehicle-select').value = window._lastRecommendedIdx;
+            }
+
+            window._switchTab('simulator');
+            // Trigger simulator render
+            const runSim = document.getElementById('btn-run-sim');
+            if (runSim) setTimeout(() => runSim.click(), 100);
+        });
+    }
+
     // Live Calculation Listeners
     const inputs = ['t-length', 't-width', 't-height', 't-weight', 't-qty'];
     inputs.forEach(id => {
@@ -406,19 +493,6 @@ function updateTransportDashboard() {
     document.getElementById('d-cbm').textContent = formatNum(cbm, 2) + ' m³';
     document.getElementById('d-density').textContent = formatNum(density, 1) + ' kg/m³';
 }
-
-// Global helper for formatting numbers consistent with existing code
-window.formatNum = function (num, decimals = 0) {
-    if (num === null || num === undefined || isNaN(num)) return '-';
-    // Handle string inputs gracefully
-    const n = parseFloat(num);
-    if (isNaN(n)) return '-';
-
-    return n.toLocaleString('en-US', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals
-    });
-};
 
 function clearTransport() {
     document.getElementById('t-length').value = '';
@@ -521,6 +595,11 @@ function performRoadAnalysis(length, width, height, totalWeight, cbm, density) {
         return a.payload - b.payload;
     });
     const recommended = sorted.find(v => v.feasible);
+    if (recommended) {
+        window._lastRecommendedIdx = VEHICLES.findIndex(v => v.name === recommended.name);
+    } else {
+        window._lastRecommendedIdx = undefined;
+    }
     const feasibleCount = feasibility.filter(v => v.feasible).length;
 
     const refDeckHeight = recommended ? recommended.deckHeight : 1.5;
@@ -1183,20 +1262,13 @@ function initVesselFinder() {
         });
     }
 
-    const mtSearchInput = document.getElementById('mt-search-launch');
-    if (mtSearchInput) {
-        mtSearchInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') launchMarineTraffic();
-        });
-    }
-
     // Initialize with default view if not set
     // switchShipmentView('map');
 }
 
 // --- Shipment Search View Switcher ---
 window.switchShipmentView = function (view) {
-    const views = ['map', 'marine', 'dubai', 'container'];
+    const views = ['map', 'dubai', 'container'];
 
     views.forEach(v => {
         const btn = document.getElementById(`btn-vessel-${v}`);
@@ -1255,39 +1327,7 @@ document.addEventListener('click', function (e) {
     }
 });
 
-window.searchMarineTrafficPopup = function () {
-    const input = document.getElementById('mt-search-input');
-    if (!input) return;
 
-    const query = input.value.trim();
-    if (!query) {
-        showToast('Please enter a search term', 'warning');
-        return;
-    }
-
-    // Open in popup to bypass blocking
-    const url = 'https://www.marinetraffic.com/en/ais/index/search:all/keyword:' + encodeURIComponent(query);
-    window.open(url, 'MarineTrafficSearch', 'width=1200,height=800,scrollbars=yes,resizable=yes');
-    showToast('Opening search results...', 'info');
-};
-
-window.launchMarineTraffic = function () {
-    const input = document.getElementById('mt-search-launch');
-    if (!input) return;
-
-    const query = input.value.trim();
-    if (!query) {
-        showToast('Please enter a search term', 'warning');
-        return;
-    }
-
-    // Open the main search page directly to avoid strict URL blocking on queries
-    const url = 'https://www.marinetraffic.com/en/ais/index/search/all';
-
-    // Open in new tab
-    window.open(url, '_blank');
-    showToast('Opening MarineTraffic Search Page... Please type name there.', 'info');
-};
 
 // ========================================
 //  DARK MODE TOGGLE
@@ -1349,7 +1389,8 @@ function initWelcomeHero() {
 //  QUICK CARGO PRESETS
 // ========================================
 function initQuickPresets() {
-    document.querySelectorAll('.preset-btn').forEach(btn => {
+    // Road Presets
+    document.querySelectorAll('.preset-btn:not(.s-preset)').forEach(btn => {
         btn.addEventListener('click', () => {
             const l = btn.dataset.l;
             const w = btn.dataset.w;
@@ -1363,10 +1404,27 @@ function initQuickPresets() {
             document.getElementById('t-qty').value = '1';
 
             updateTransportDashboard();
-            showToast(`Preset loaded: ${l}×${w}×${h}m @ ${Number(wt).toLocaleString()}kg`, 'success');
-
-            // Auto-analyze after a short delay for user feedback
+            showToast(`Road Preset: ${l}×${w}×${h}m`, 'success');
             setTimeout(() => analyzeTransport(), 400);
+        });
+    });
+
+    // Sea Presets
+    document.querySelectorAll('.s-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const l = btn.dataset.l;
+            const w = btn.dataset.w;
+            const h = btn.dataset.h;
+            const wt = btn.dataset.wt;
+
+            document.getElementById('s-length').value = l;
+            document.getElementById('s-width').value = w;
+            document.getElementById('s-height').value = h;
+            document.getElementById('s-weight').value = wt;
+            document.getElementById('s-qty').value = '1';
+
+            showToast(`Sea Preset: ${l}×${w}×${h}m`, 'success');
+            setTimeout(() => analyzeSeaFreight(), 400);
         });
     });
 }
@@ -1674,14 +1732,38 @@ function copySavedItem(idx) {
 // ========================================
 const ANALYSIS_COUNT_KEY = 'lsop-analysis-count';
 
+// Helper functions for storage
+function getHistory() {
+    try {
+        return JSON.parse(localStorage.getItem('lsop-history') || '[]');
+    } catch (e) { return []; }
+}
+
+function getSavedAnalyses() {
+    try {
+        return JSON.parse(localStorage.getItem('lsop-saved-analyses') || '[]');
+    } catch (e) { return []; }
+}
+
+// Standardized Formatting Helper
+function formatNum(num, decimals = 0) {
+    if (num === null || num === undefined || isNaN(num)) return '-';
+    const n = parseFloat(num);
+    if (isNaN(n)) return '-';
+    return n.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+    });
+}
+window.formatNum = formatNum;
+
 function initAnalysisCounter() {
     const el = document.getElementById('hs-analyses');
     if (!el) return;
 
-    const history = getHistory();
-    const saved = getSavedAnalyses();
-    const totalCount = history.length + saved.length;
-    el.textContent = totalCount;
+    const historyCount = getHistory().length;
+    const savedCount = getSavedAnalyses().length;
+    el.textContent = historyCount + savedCount;
 }
 
 function incrementAnalysisCount() {
@@ -1689,4 +1771,272 @@ function incrementAnalysisCount() {
     count++;
     localStorage.setItem(ANALYSIS_COUNT_KEY, String(count));
     initAnalysisCounter();
+}
+// ========================================
+//  LOAD SIMULATOR
+// ========================================
+function initLoadSimulator() {
+    const canvas = document.getElementById('load-canvas');
+    const select = document.getElementById('sim-vehicle-select');
+    const btnRun = document.getElementById('btn-run-sim');
+    const btnRotate = document.getElementById('btn-rotate-sim');
+    const btnAuto = document.getElementById('btn-sim-auto');
+
+    if (!canvas || !select) return;
+
+    // Populate select with vehicles
+    function populateSelect() {
+        if (typeof VEHICLES !== 'undefined') {
+            select.innerHTML = '';
+            VEHICLES.forEach((v, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = `${v.name} (${v.deckLength}x${v.deckWidth}m)`;
+                select.appendChild(opt);
+            });
+        }
+    }
+    populateSelect();
+
+    let rotationAngle = Math.PI / 4;
+    let isDragging = false;
+    let lastX = 0;
+
+    function render(isAuto = false) {
+        if (!canvas.offsetParent) return; // Don't render if hidden
+
+        const l = parseFloat(document.getElementById('sim-l').value) || 0;
+        const w = parseFloat(document.getElementById('sim-w').value) || 0;
+        const h = parseFloat(document.getElementById('sim-h').value) || 0;
+        const wt = parseFloat(document.getElementById('sim-wt').value) || 0;
+
+        // Auto-select logic
+        if (isAuto) {
+            const best = (typeof VEHICLES !== 'undefined') ? VEHICLES.findIndex(v =>
+                l <= v.deckLength &&
+                w <= v.deckWidth &&
+                wt <= v.payload &&
+                (h + v.deckHeight) <= 4.2
+            ) : -1;
+            if (best !== -1) {
+                select.value = best;
+                if (typeof showToast === 'function') {
+                    showToast(`Optimal vehicle suggested: ${VEHICLES[best].name}`, 'info');
+                }
+            }
+        }
+
+        const vehicle = (typeof VEHICLES !== 'undefined') ? (VEHICLES[select.value] || VEHICLES[0]) : null;
+        if (!vehicle) return;
+
+        const cargo = { l, w, h, wt };
+        drawIsometric(canvas, vehicle, cargo, rotationAngle);
+        updateSimStats(vehicle, cargo);
+    }
+
+    // Interaction Listeners
+    btnRun.addEventListener('click', () => render());
+    if (btnAuto) btnAuto.addEventListener('click', () => render(true));
+
+    btnRotate.addEventListener('click', () => {
+        rotationAngle += Math.PI / 2;
+        render();
+    });
+
+    // Drag to rotate
+    canvas.addEventListener('mousedown', (e) => { isDragging = true; lastX = e.clientX; });
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const delta = e.clientX - lastX;
+        rotationAngle += delta * 0.01;
+        lastX = e.clientX;
+        render();
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    // Input changes
+    ['sim-l', 'sim-w', 'sim-h', 'sim-wt'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+            const v = (typeof VEHICLES !== 'undefined') ? (VEHICLES[select.value] || VEHICLES[0]) : null;
+            if (v) {
+                const l = parseFloat(document.getElementById('sim-l').value) || 0;
+                const w = parseFloat(document.getElementById('sim-w').value) || 0;
+                const weight = parseFloat(document.getElementById('sim-wt').value) || 0;
+                const h = parseFloat(document.getElementById('sim-h').value) || 0;
+
+                if (l > v.deckLength || w > v.deckWidth || weight > v.payload || (h + v.deckHeight) > 4.2) {
+                    const best = VEHICLES.find(veh => l <= veh.deckLength && w <= veh.deckWidth && weight <= veh.payload && (h + veh.deckHeight) <= 4.2);
+                    if (best) select.value = VEHICLES.indexOf(best);
+                }
+            }
+            render();
+        });
+    });
+
+    select.addEventListener('change', () => render(false));
+
+    // Reflow handler
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) setTimeout(render, 50);
+    });
+    observer.observe(canvas);
+
+    window.addEventListener('resize', () => render());
+
+    // Expose render for tab switching
+    canvas._forceRender = () => render();
+}
+
+// ========================================
+//  3D ISOMETRIC SIMULATOR
+// ========================================
+function drawIsometric(canvas, vehicle, cargo, angle) {
+    const ctx = canvas.getContext('2d');
+    const container = canvas.parentElement;
+    const w = canvas.width = container.clientWidth;
+    const h = canvas.height = container.clientHeight;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Scale factor
+    const maxDim = Math.max(vehicle.deckLength, vehicle.deckWidth, 12);
+    const scale = (Math.min(w, h) * 0.45) / maxDim;
+
+    const cx = w / 2;
+    const cy = h / 2 + (scale * 2);
+
+    function project(x, y, z) {
+        const xOffset = x - vehicle.deckLength / 2;
+        const yOffset = y - vehicle.deckWidth / 2;
+        const px = cx + (xOffset * Math.cos(angle) - yOffset * Math.sin(angle)) * scale;
+        const py = cy + (xOffset * Math.sin(angle) + yOffset * Math.cos(angle)) * 0.5 * scale - z * scale;
+        return { x: px, y: py };
+    }
+
+    // Draw Deck (Ground)
+    drawBox(ctx, project, vehicle.deckLength, vehicle.deckWidth, 0.2, 'rgba(51, 65, 85, 0.9)', '#1e293b');
+
+    // Dimension lines for Deck
+    drawDimLine(ctx, project(0, 0, 0), project(vehicle.deckLength, 0, 0), `${vehicle.deckLength}m`, -20);
+    drawDimLine(ctx, project(vehicle.deckLength, 0, 0), project(vehicle.deckLength, vehicle.deckWidth, 0), `${vehicle.deckWidth}m`, 20);
+
+    // Draw Cargo
+    const fits = cargo.l <= vehicle.deckLength && cargo.w <= vehicle.deckWidth && cargo.wt <= vehicle.payload && (cargo.h + vehicle.deckHeight) <= 4.2;
+    const color = fits ? 'rgba(14, 165, 233, 0.5)' : 'rgba(239, 68, 68, 0.5)';
+    const stroke = fits ? '#0ea5e9' : '#ef4444';
+
+    const ox = (vehicle.deckLength - cargo.l) / 2;
+    const oy = (vehicle.deckWidth - cargo.w) / 2;
+
+    const cargoProj = (x, y, z) => project(x + ox, y + oy, z + 0.2);
+
+    if (cargo.l > 0 && cargo.w > 0 && cargo.h > 0) {
+        drawBox(ctx, cargoProj, cargo.l, cargo.w, cargo.h, color, stroke);
+
+        // Cargo Dimension Labels
+        drawDimLine(ctx, cargoProj(0, 0, cargo.h), cargoProj(cargo.l, 0, cargo.h), `L: ${cargo.l}m`, -15, '#fff');
+        drawDimLine(ctx, cargoProj(0, 0, cargo.h), cargoProj(0, cargo.w, cargo.h), `W: ${cargo.w}m`, 15, '#fff');
+        drawDimLine(ctx, cargoProj(cargo.l, cargo.w, 0), cargoProj(cargo.l, cargo.w, cargo.h), `H: ${cargo.h}m`, 15, '#fff');
+    }
+}
+
+function drawBox(ctx, proj, wl, ww, wh, fill, stroke) {
+    const p = [
+        proj(0, 0, 0), proj(wl, 0, 0), proj(wl, ww, 0), proj(0, ww, 0),
+        proj(0, 0, wh), proj(wl, 0, wh), proj(wl, ww, wh), proj(0, ww, wh)
+    ];
+
+    // Simple painter's algorithm: draw bottom, then back faces, then top
+    const faces = [
+        [0, 1, 2, 3], // Bottom
+        [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], // Sides
+        [4, 5, 6, 7]  // Top
+    ];
+
+    faces.forEach((f, i) => {
+        ctx.beginPath();
+        ctx.moveTo(p[f[0]].x, p[f[0]].y);
+        for (let j = 1; j < f.length; j++) ctx.lineTo(p[f[j]].x, p[f[j]].y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (i === 5) { // Top highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.fill();
+        }
+    });
+}
+
+function drawDimLine(ctx, p1, p2, text, offset, color = '#64748b') {
+    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    const ox = Math.cos(angle + Math.PI / 2) * offset;
+    const oy = Math.sin(angle + Math.PI / 2) * offset;
+
+    const s1 = { x: p1.x + ox, y: p1.y + oy };
+    const s2 = { x: p2.x + ox, y: p2.y + oy };
+
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.setLineDash([2, 2]);
+    ctx.moveTo(p1.x, p1.y); ctx.lineTo(s1.x, s1.y);
+    ctx.moveTo(p2.x, p2.y); ctx.lineTo(s2.x, s2.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y);
+    ctx.stroke();
+
+    // Arrows
+    const arrowSize = 4;
+    ctx.save();
+    ctx.translate(s1.x, s1.y); ctx.rotate(angle);
+    ctx.moveTo(0, 0); ctx.lineTo(arrowSize, -arrowSize); ctx.moveTo(0, 0); ctx.lineTo(arrowSize, arrowSize);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(s2.x, s2.y); ctx.rotate(angle + Math.PI);
+    ctx.moveTo(0, 0); ctx.lineTo(arrowSize, -arrowSize); ctx.moveTo(0, 0); ctx.lineTo(arrowSize, arrowSize);
+    ctx.stroke();
+    ctx.restore();
+
+    // Text
+    ctx.font = 'bold 10px var(--font-mono)';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.fillText(text, (s1.x + s2.x) / 2, (s1.y + s2.y) / 2 - 5);
+}
+
+function updateSimStats(vehicle, cargo) {
+    const nameEl = document.getElementById('sim-vehicle-name');
+    const summaryEl = document.getElementById('sim-load-summary');
+    if (!nameEl || !summaryEl) return;
+
+    nameEl.textContent = vehicle.name;
+
+    const fits = cargo.l <= vehicle.deckLength && cargo.w <= vehicle.deckWidth;
+    const weightOk = cargo.wt <= vehicle.payload;
+    const totalHeight = cargo.h + vehicle.deckHeight;
+    const heightOk = totalHeight <= 4.2;
+
+    if (fits && weightOk && heightOk) {
+        summaryEl.innerHTML = `<span style="color:var(--accent-success);font-weight:700;"><i class="fas fa-check-circle"></i> OPTIMAL CONFIGURATION</span><br>
+                               Deck: ${vehicle.deckLength}x${vehicle.deckWidth}m | Payload: ${formatNum(vehicle.payload)}kg<br>
+                               Transport Height: ${totalHeight.toFixed(2)}m (Within 4.2m Limit)`;
+    } else {
+        let issues = [];
+        if (!fits) issues.push("Dimensions exceed deck");
+        if (!weightOk) issues.push("Exceeds Payload");
+        if (!heightOk) issues.push(`Overheight (${totalHeight.toFixed(2)}m > 4.2m)`);
+
+        summaryEl.innerHTML = `<span style="color:var(--accent-danger);font-weight:700;"><i class="fas fa-exclamation-triangle"></i> NOT RECOMMENDED</span><br>
+                               ${issues.join(' &middot; ')}<br>
+                               <small>Try selecting a "Special" or larger vehicle type.</small>`;
+    }
 }

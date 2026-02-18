@@ -36,9 +36,9 @@ const LOCATIONS = [
     "Project Site – DUQM Oman",
     "Project Site – Sohar Oman",
     "Project Site – Bahrain",
-    "Lamprell – Sharjah Yard",
-    "Lamprell – Hamriyah Yard",
-    "Lamprell – JAFZA Yard",
+    "LSOP – Sharjah Yard",
+    "LSOP – Hamriyah Yard",
+    "LSOP – JAFZA Yard",
 ];
 
 // ---- VEHICLE MASTER ----
@@ -132,6 +132,46 @@ const VEHICLES = [
         maxHeight: 4.2,
         type: "special",
         notes: "For heavy & tall cargo. Lower deck height maximizes transport height clearance."
+    },
+    {
+        name: "20ft Flatbed",
+        payload: 18000,
+        deckLength: 6.09,
+        deckWidth: 2.44,
+        deckHeight: 1.5,
+        maxHeight: 4.2,
+        type: "medium",
+        notes: "Standard 20ft trailer for density loads."
+    },
+    {
+        name: "40ft HC Container (Static)",
+        payload: 28000,
+        deckLength: 12.03,
+        deckWidth: 2.35,
+        deckHeight: 1.5, // Loaded on trailer
+        maxHeight: 4.2,
+        type: "container",
+        notes: "Internal dimensions for container stuffing simulation."
+    },
+    {
+        name: "Super Low Bed (Double Drop)",
+        payload: 80000,
+        deckLength: 10.0,
+        deckWidth: 3.2,
+        deckHeight: 0.4,
+        maxHeight: 4.2,
+        type: "special",
+        notes: "Ultra-low deck for oversized plant equipment."
+    },
+    {
+        name: "Multi-Axle Hydraulic Trailer",
+        payload: 250000,
+        deckLength: 20.0,
+        deckWidth: 3.5,
+        deckHeight: 1.2,
+        maxHeight: 8.0, // Special permits assumed
+        type: "heavy-lift",
+        notes: "Modular goldhofer type specialized for extreme project cargo."
     }
 ];
 
@@ -233,24 +273,24 @@ const CONTAINERS = [
 // ---- RATE CARD TABLE ----
 const RATE_CARDS = [
     // Road — UAE Internal
-    { partId: "RD-001", from: "JAFZA – Jebel Ali Free Zone", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1800, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Standard route" },
-    { partId: "RD-002", from: "JAFZA – Jebel Ali Free Zone", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "45ft Flatbed", rate: 2200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Extended trailer" },
-    { partId: "RD-003", from: "JAFZA – Jebel Ali Free Zone", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "Low Bed Trailer", rate: 3500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Heavy cargo" },
-    { partId: "RD-004", from: "Dubai – Jebel Ali Port", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1650, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Port to yard" },
-    { partId: "RD-005", from: "Dubai – Jebel Ali Port", to: "Lamprell – Sharjah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
-    { partId: "RD-006", from: "Dubai – Al Quoz Industrial", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "3 Ton Truck", rate: 650, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Small parts" },
-    { partId: "RD-007", from: "Dubai – Al Quoz Industrial", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "7 Ton Truck", rate: 900, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
-    { partId: "RD-008", from: "Sharjah – Industrial Area", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "1 Ton Pickup", rate: 350, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Urgent parts" },
-    { partId: "RD-009", from: "Sharjah – Industrial Area", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "10 Ton Truck", rate: 950, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
-    { partId: "RD-010", from: "Abu Dhabi – Musaffah", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 2800, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Long haul" },
+    { partId: "RD-001", from: "JAFZA – Jebel Ali Free Zone", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1800, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Standard route" },
+    { partId: "RD-002", from: "JAFZA – Jebel Ali Free Zone", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "45ft Flatbed", rate: 2200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Extended trailer" },
+    { partId: "RD-003", from: "JAFZA – Jebel Ali Free Zone", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "Low Bed Trailer", rate: 3500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Heavy cargo" },
+    { partId: "RD-004", from: "Dubai – Jebel Ali Port", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1650, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Port to yard" },
+    { partId: "RD-005", from: "Dubai – Jebel Ali Port", to: "LSOP – Sharjah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
+    { partId: "RD-006", from: "Dubai – Al Quoz Industrial", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "3 Ton Truck", rate: 650, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Small parts" },
+    { partId: "RD-007", from: "Dubai – Al Quoz Industrial", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "7 Ton Truck", rate: 900, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
+    { partId: "RD-008", from: "Sharjah – Industrial Area", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "1 Ton Pickup", rate: 350, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Urgent parts" },
+    { partId: "RD-009", from: "Sharjah – Industrial Area", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "10 Ton Truck", rate: 950, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
+    { partId: "RD-010", from: "Abu Dhabi – Musaffah", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 2800, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Long haul" },
     { partId: "RD-011", from: "Abu Dhabi – ICAD", to: "KIZAD – Khalifa Industrial Zone", service: "Road", equipment: "40ft Flatbed Trailer", rate: 1200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
-    { partId: "RD-012", from: "KIZAD – Khalifa Industrial Zone", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "Low Bed Trailer", rate: 4200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Heavy + long distance" },
-    { partId: "RD-013", from: "Ras Al Khaimah – RAK Free Zone", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "7 Ton Truck", rate: 1100, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
-    { partId: "RD-014", from: "Hamriyah Free Zone – Sharjah", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "1 Ton Pickup", rate: 200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Local movement" },
-    { partId: "RD-015", from: "Hamriyah Free Zone – Sharjah", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "3 Ton Truck", rate: 350, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Local movement" },
-    { partId: "RD-016", from: "Dubai – DIP (Dubai Investment Park)", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 2000, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
-    { partId: "RD-017", from: "Lamprell – JAFZA Yard", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "80ft Extendable Trailer", rate: 5500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Permit required" },
-    { partId: "RD-018", from: "Fujairah – Port Area", to: "Lamprell – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 2400, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
+    { partId: "RD-012", from: "KIZAD – Khalifa Industrial Zone", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "Low Bed Trailer", rate: 4200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Heavy + long distance" },
+    { partId: "RD-013", from: "Ras Al Khaimah – RAK Free Zone", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "7 Ton Truck", rate: 1100, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
+    { partId: "RD-014", from: "Hamriyah Free Zone – Sharjah", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "1 Ton Pickup", rate: 200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Local movement" },
+    { partId: "RD-015", from: "Hamriyah Free Zone – Sharjah", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "3 Ton Truck", rate: 350, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Local movement" },
+    { partId: "RD-016", from: "Dubai – DIP (Dubai Investment Park)", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 2000, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
+    { partId: "RD-017", from: "LSOP – JAFZA Yard", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "80ft Extendable Trailer", rate: 5500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Permit required" },
+    { partId: "RD-018", from: "Fujairah – Port Area", to: "LSOP – Hamriyah Yard", service: "Road", equipment: "40ft Flatbed Trailer", rate: 2400, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "" },
 
     // Sea Freight
     { partId: "SF-001", from: "Dubai – Jebel Ali Port", to: "Dammam – King Abdulaziz Port", service: "Sea", equipment: "20GP", rate: 2800, currency: "USD", validFrom: "2026-01-01", validTo: "2026-06-30", remarks: "FCL rate" },
@@ -268,18 +308,18 @@ const RATE_CARDS = [
     { partId: "SF-013", from: "Dubai – Jebel Ali Port", to: "Jubail – Industrial City", service: "Sea", equipment: "40GP", rate: 4800, currency: "USD", validFrom: "2026-01-01", validTo: "2026-06-30", remarks: "" },
 
     // Crane Services
-    { partId: "CR-001", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Crane", equipment: "25T Mobile Crane", rate: 1500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "8-hour shift" },
-    { partId: "CR-002", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Crane", equipment: "50T Mobile Crane", rate: 3200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "8-hour shift" },
-    { partId: "CR-003", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Crane", equipment: "100T Mobile Crane", rate: 6500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "8-hour shift" },
-    { partId: "CR-004", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Crane", equipment: "200T Crawler Crane", rate: 12000, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Daily rate" },
+    { partId: "CR-001", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Crane", equipment: "25T Mobile Crane", rate: 1500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "8-hour shift" },
+    { partId: "CR-002", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Crane", equipment: "50T Mobile Crane", rate: 3200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "8-hour shift" },
+    { partId: "CR-003", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Crane", equipment: "100T Mobile Crane", rate: 6500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "8-hour shift" },
+    { partId: "CR-004", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Crane", equipment: "200T Crawler Crane", rate: 12000, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Daily rate" },
     { partId: "CR-005", from: "JAFZA – Jebel Ali Free Zone", to: "JAFZA – Jebel Ali Free Zone", service: "Crane", equipment: "50T Mobile Crane", rate: 3500, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Includes mobilization" },
 
     // Special Services
-    { partId: "SP-001", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Special", equipment: "Forklift 3T", rate: 400, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per shift" },
-    { partId: "SP-002", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Special", equipment: "Forklift 7T", rate: 650, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per shift" },
-    { partId: "SP-003", from: "Lamprell – Hamriyah Yard", to: "Lamprell – Hamriyah Yard", service: "Special", equipment: "SPMT (Self-Propelled Modular Transporter)", rate: 25000, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per day, per axle line" },
-    { partId: "SP-004", from: "Dubai – Jebel Ali Port", to: "Lamprell – Hamriyah Yard", service: "Special", equipment: "Escort Vehicle", rate: 800, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per trip" },
-    { partId: "SP-005", from: "JAFZA – Jebel Ali Free Zone", to: "Lamprell – Hamriyah Yard", service: "Special", equipment: "RTA Permit Processing", rate: 1200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Varies by cargo size" },
+    { partId: "SP-001", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Special", equipment: "Forklift 3T", rate: 400, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per shift" },
+    { partId: "SP-002", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Special", equipment: "Forklift 7T", rate: 650, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per shift" },
+    { partId: "SP-003", from: "LSOP – Hamriyah Yard", to: "LSOP – Hamriyah Yard", service: "Special", equipment: "SPMT (Self-Propelled Modular Transporter)", rate: 25000, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per day, per axle line" },
+    { partId: "SP-004", from: "Dubai – Jebel Ali Port", to: "LSOP – Hamriyah Yard", service: "Special", equipment: "Escort Vehicle", rate: 800, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Per trip" },
+    { partId: "SP-005", from: "JAFZA – Jebel Ali Free Zone", to: "LSOP – Hamriyah Yard", service: "Special", equipment: "RTA Permit Processing", rate: 1200, currency: "AED", validFrom: "2026-01-01", validTo: "2026-12-31", remarks: "Varies by cargo size" },
 ];
 
 // ---- PERMIT RULES ----
